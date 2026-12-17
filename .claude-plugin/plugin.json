@@ -1,6 +1,6 @@
 {
   "name": "wrapped-anything",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Spotify Wrapped style recap for any app from its data download: Netflix, YouTube, YouTube Music, Strava, Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord, Spotify, or any CSV with dates. Shareable story cards, made offline; message text is never shown.",
   "author": {
     "name": "Lorch Labs LLC",

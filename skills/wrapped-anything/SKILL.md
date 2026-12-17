@@ -1,11 +1,11 @@
 ---
 name: wrapped-anything
-description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram and Discord Wrapped, Amazon and Uber recaps, browser history, or any other app's export (Kindle, Garmin, Slack, any CSV or JSON with dates). Use when someone asks for a wrapped or year in review for an app that has none, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History file, Twitter archive, Tinder data or a chat export, or asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested Python scripts count everything locally, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram and Discord Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants stats from an export such as swipes and matches on Tinder or Hinge, or chat stats like who texts more in a WhatsApp, Telegram or Messenger chat, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History, Twitter archive or chat export, asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested Python scripts count everything locally, nothing is uploaded, and write 1080x1920 story cards. Message text is never shown."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.3.0"
+  version: "1.3.1"
 ---
 
 # Wrapped Anything
