@@ -1,6 +1,6 @@
 # Getting each app's data, and what it can show
 
-Menus move; if a step doesn't match, search the app's help center for "download your data". Waits are what the apps state or commonly take. Every app sends a zip by email or in the app; give `wrapped.py` the zip as is.
+Menus move; if a step doesn't match, search the app's help center for "download your data". Waits are what the apps state or commonly take. Want a recap today? `fast-paths.md` lists the same-day sources. Every app sends a zip by email or in the app; give `wrapped.py` the zip as is.
 
 | App | How to request | Wait | Files read |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 | WhatsApp | Open a chat > menu (Android: ⋮ > More; iPhone: tap the name) > Export chat > Without media | Instant | `WhatsApp Chat with NAME.txt`, or `_chat.txt` in the iPhone zip |
 | Discord | User Settings > Data & Privacy > Request all of my data | Up to 30 days | `messages/c*/messages.json` (or `.csv`), `channel.json`, `messages/index.json` |
 | Apple Music | privacy.apple.com > Request a copy of your data > Apple Media Services information | Up to 7 days | `Apple Music Play Activity.csv` (else `Apple Music - Play History Daily Tracks.csv`) |
+| Apple Music (same day) | Mac or PC: Music app or iTunes > File > Library > Export Library | Instant | `Library.xml` (all-time play counts only) |
 | Apple Health | iPhone Health app > your picture (top right) > Export All Health Data | Minutes, on the phone | `apple_health_export/export.xml` (name can be localized) |
 | Amazon | Account > Privacy (amazon.com/hz/privacy-central/data-requests) > Request your data > Your Orders | Days to a month | `Your Amazon Orders/Order History.csv` (older downloads: `Retail.OrderHistory.1.csv`; the old order-history report CSV also works) |
 | Uber | help.uber.com > search "download your data", or myprivacy.uber.com > Download your data | Hours to a few days | `Rider/trips_data.csv` |
@@ -26,6 +27,7 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 | Snapchat | Settings > My Data, tick "Export JSON files" | Hours to a day | `json/chat_history.json`, `json/snap_history.json` |
 | Telegram | Telegram Desktop > Settings > Advanced > Export Telegram data (format: Machine-readable JSON), or one chat's ⋮ > Export chat history (JSON) | Instant (Telegram may make you wait 24 hours the first time) | `result.json` |
 | Facebook, Messenger | Accounts Center > Your information and permissions > Download your information > Facebook > Format **JSON**; for encrypted Messenger chats: Messenger > Settings > Privacy & safety > End-to-end encrypted chats > Message storage > Download secure storage data | Hours to 2 days | `your_facebook_activity/messages/inbox/*/message_*.json`, posts, `comments.json`, `likes_and_reactions_*.json`, encrypted-chat JSON files |
+| Browser history | Copy the browser's history file: Chrome/Edge `History` (profile folder, see chrome://version), Firefox `places.sqlite`, Safari `~/Library/Safari/History.db` | Instant | `History`, `places.sqlite`, `History.db` |
 
 ## What each recap can and can't show
 
@@ -55,6 +57,8 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 
 **Apple Music.** Minutes, plays (30 seconds or more), top artists by time, top songs by plays, time of day. Each row's "UTC Offset In Seconds" puts plays in the zone you were in. Newer exports dropped the artist column from Play Activity; the artist then comes from Container Artist Name or the daily file, and plays with neither are left off the artist cards (with a note). With only the daily file, there is no time of day.
 
+Apple Music's Library.xml (Music > File > Library > Export Library) has only all-time play counts per song, so the recap is always all time: plays, top artists, songs and albums by plays, skips, songs added by year, and minutes estimated as plays times song length. Podcasts, videos and audiobooks are left out.
+
 **Apple Health.** Steps (total, daily average, best day, 10,000-step days), walking and running distance, flights climbed, workouts (count, hours, types, longest, time of day) and average sleep. iPhone and Apple Watch both record steps; each day uses whichever device counted more, so they aren't added twice. Sleep counts only time marked asleep (not "in bed") and goes to the morning you woke up. Heart rate, medical records and everything else are not read. The file is read as a stream, so multi-gigabyte exports work.
 
 **Amazon.** Orders, items, total spent (in the currency most orders used; other currencies are named, not added), things bought again and again, biggest buys, spending by month, time of day. Cancelled items are left out. Addresses, payment cards and tracking numbers in the same file are never used.
@@ -70,6 +74,7 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 **Telegram.** Messages, sent vs received (the full export knows your account; a single-chat export needs `--me`), top chats, words, stickers and voice notes, top emoji, time of day. Service messages (joins, pins, calls) and Saved Messages are left out.
 
 **Facebook and Messenger.** Messenger messages (sent vs received when your name is known), top chats, posts, comments, reactions. Encrypted Messenger chats only come from the separate "Download secure storage data" files; the main Facebook download no longer has most chats. Unsent messages and call records are left out. Meta's broken text encoding is repaired.
+**Browser history.** Pages visited, top 5 sites, YouTube videos opened (titles from the page title), Shorts, most rewatched videos, Netflix viewing sessions (Netflix pages don't name the title), Reddit communities visited, time of day and pages by month. A reload of the same page within 30 minutes counts once. Search engines, sign-in pages and local addresses are left out. Full addresses, search terms and other page titles are never shown. Only this browser on this computer, except Safari, which also holds pages from your iPhone and iPad when Safari syncs through iCloud (the recap says so). Pages that only redirected (sign-in hops) or failed to load are left out in Safari. Chrome keeps about 90 days, so the recap says which days it covers.
 
 ## Not supported (yet)
 

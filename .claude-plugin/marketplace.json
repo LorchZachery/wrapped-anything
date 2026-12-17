@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Wrapped-style recaps for any app's data download: Netflix, YouTube, Strava, Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord, Spotify and any CSV.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "wrapped-anything",
       "source": "./",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "Make a Wrapped for any app from its data download: Netflix Wrapped, YouTube Wrapped, Strava year in review, Tinder and Hinge Wrapped, Instagram, TikTok, WhatsApp and Discord Wrapped, and more, as shareable story cards made on your computer."
     }
   ]

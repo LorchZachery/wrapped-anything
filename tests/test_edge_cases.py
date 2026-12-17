@@ -74,6 +74,22 @@ class Broken(unittest.TestCase):
         self.assertIn("Couldn't recognize", p.stderr)
         self.assertIn("IMG_0001", p.stderr)
 
+    @unittest.skipIf(os.name != "posix" or os.geteuid() == 0, "needs a non-root POSIX user")
+    def test_unreadable_file_says_permission(self):
+        # Like Safari's History.db on macOS: visible to ls, refused on open.
+        path = os.path.join(tmpdir(), "History.db")
+        with open(path, "wb") as f:
+            f.write(b"SQLite format 3\x00")
+        os.chmod(path, 0)
+        try:
+            for script in ("wrapped.py", "detect.py"):
+                p = run(script, path, *(["--no-html"] if script == "wrapped.py" else []), check=False)
+                self.assertEqual(p.returncode, 1, script)
+                self.assertIn("permission denied", p.stderr + p.stdout, script)
+                self.assertNotIn("Couldn't recognize", p.stderr, script)
+        finally:
+            os.chmod(path, 0o600)
+
     def test_wrong_app_flag(self):
         p = run("wrapped.py", zip_of(F.goodreads()), "--app", "netflix", "--no-html", check=False)
         self.assertEqual(p.returncode, 1)
@@ -257,7 +273,7 @@ class Output(unittest.TestCase):
     def test_help_and_version(self):
         for s in ("wrapped.py", "detect.py"):
             self.assertIn("usage", run(s, "--help").stdout)
-            self.assertIn("1.1.0", run(s, "--version").stdout)
+            self.assertIn("1.2.0", run(s, "--version").stdout)
 
 
 class Scale(unittest.TestCase):

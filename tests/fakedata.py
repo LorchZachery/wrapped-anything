@@ -8,8 +8,11 @@ import datetime as dt
 import io
 import json
 import os
+import plistlib
 import random
+import sqlite3
 import sys
+import tempfile
 import zipfile
 
 UTC = dt.timezone.utc
@@ -756,12 +759,113 @@ def apple_health(r=None, localized=False):
     return {name: "\n".join(out) + "\n", "apple_health_export/export_cda.xml": "<ClinicalDocument/>"}
 
 
+BR_VIDEOS = [("dQw4w9WgXc1", "Lo-fi Beats to Study To"), ("aB3dE5gH7j2", "How Bridges Stay Up"), ("Zz9Yy8Xx7w3", "Cat vs Cucumber"),
+             ("Kk1Ll2Mm3n4", "Ten Minute Pasta"), ("Pp5Qq6Rr7s5", "Why Is the Sky Blue")]
+BR_SITES = ["news.example.com", "docs.example.org", "shop.example.net", "mail.example.com", "wiki.example.org"]
+BR_SUBS = ["AskScience", "Cooking", "hiking", "pics"]
+
+
+def browser_visits(r):
+    """(url, title, utc datetime) visits over the last 90 days of YEAR, with a reload right after some."""
+    out = []
+    for d in days_of(YEAR, r, 0.85, start=dt.date(YEAR, 9, 17), end=dt.date(YEAR, 12, 15)):
+        for _ in range(r.randint(3, 20)):
+            t = evening_time(r, d, 20, 4)
+            k = r.random()
+            if k < 0.3:
+                vid, title = weighted(r, BR_VIDEOS)
+                url, title = f"https://www.youtube.com/watch?v={vid}&t=42s", f"{title} - YouTube"
+            elif k < 0.35:
+                url, title = "https://www.youtube.com/shorts/Ss1Tt2Uu3v4", "Funny Dog - YouTube"
+            elif k < 0.45:
+                url, title = f"https://www.netflix.com/watch/{r.choice([80001, 80002, 80003])}?trackId=1", "Netflix"
+            elif k < 0.55:
+                url, title = f"https://www.reddit.com/r/{weighted(r, BR_SUBS)}/comments/abc/some_post/", "some post"
+            elif k < 0.6:
+                url, title = "https://www.google.com/search?q=secret+search+words", "secret search words - Google Search"
+            else:
+                url, title = f"https://{weighted(r, BR_SITES)}/page/{r.randint(1, 50)}?session=TOKEN123", "Private Page Title"
+            out.append((url, title, t))
+            if r.random() < 0.15:
+                out.append((url, title, t + dt.timedelta(seconds=r.randint(5, 600))))  # reload
+    return out
+
+
+def _sqlite_bytes(build):
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "h.db")
+        con = sqlite3.connect(p)
+        build(con)
+        con.commit()
+        con.close()
+        with open(p, "rb") as f:
+            return f.read()
+
+
+def browser(r=None, kind="chrome", visits=None):
+    r = r or rng(29)
+    visits = visits if visits is not None else browser_visits(r)
+    urls = {}
+    for u, title, _ in visits:
+        urls.setdefault(u, (len(urls) + 1, title))
+
+    def chrome(con):
+        con.execute("create table urls (id integer primary key, url text, title text, visit_count integer, last_visit_time integer)")
+        con.execute("create table visits (id integer primary key, url integer, visit_time integer, from_visit integer, transition integer)")
+        con.executemany("insert into urls values (?,?,?,0,0)", [(i, u, t) for u, (i, t) in urls.items()])
+        ep = dt.datetime(1601, 1, 1, tzinfo=UTC)
+        con.executemany("insert into visits (url, visit_time, from_visit, transition) values (?,?,0,0)",
+                        [(urls[u][0], (at - ep) // dt.timedelta(microseconds=1)) for u, _, at in visits])
+
+    def firefox(con):
+        con.execute("create table moz_places (id integer primary key, url text, title text)")
+        con.execute("create table moz_historyvisits (id integer primary key, place_id integer, visit_date integer)")
+        con.executemany("insert into moz_places values (?,?,?)", [(i, u, t) for u, (i, t) in urls.items()])
+        con.executemany("insert into moz_historyvisits (place_id, visit_date) values (?,?)",
+                        [(urls[u][0], int(at.timestamp() * 1e6)) for u, _, at in visits])
+
+    def safari(con):
+        con.execute("create table history_items (id integer primary key, url text)")
+        con.execute("create table history_visits (id integer primary key, history_item integer, visit_time real, title text)")
+        con.executemany("insert into history_items values (?,?)", [(i, u) for u, (i, _) in urls.items()])
+        ep = dt.datetime(2001, 1, 1, tzinfo=UTC)
+        con.executemany("insert into history_visits (history_item, visit_time, title) values (?,?,?)",
+                        [(urls[u][0], (at - ep).total_seconds(), t) for u, t, at in visits])
+
+    name = {"chrome": "Default/History", "firefox": "profile.default/places.sqlite", "safari": "Safari/History.db"}[kind]
+    return {name: _sqlite_bytes({"chrome": chrome, "firefox": firefox, "safari": safari}[kind])}
+
+
+def apple_music_library(r=None):
+    """Library.xml from Music > File > Library > Export Library: all-time play counts per track."""
+    r = r or rng(30)
+    tracks = {}
+    tid = 100
+    for artist, songs in AM_ARTISTS:
+        for song in songs:
+            tid += 1
+            t = {"Track ID": tid, "Name": song, "Artist": artist, "Album": f"{artist} LP", "Kind": "Apple Music AAC audio file",
+                 "Total Time": r.randint(150000, 260000), "Date Added": dt.datetime(r.randint(2019, 2026), r.randint(1, 12), 1, 12)}
+            if r.random() < 0.9:
+                t["Play Count"] = r.randint(1, 400)
+                t["Play Date UTC"] = dt.datetime(YEAR, r.randint(1, 12), r.randint(1, 28), 20)
+            if r.random() < 0.5:
+                t["Skip Count"] = r.randint(1, 20)
+            tracks[str(tid)] = t
+    tracks["999"] = {"Track ID": 999, "Name": "Episode 12", "Artist": "Some Podcast", "Podcast": True, "Play Count": 50, "Total Time": 3600000}
+    tracks["998"] = {"Track ID": 998, "Name": "A Film", "Kind": "MPEG-4 video file", "Movie": True, "Play Count": 9, "Total Time": 7200000}
+    doc = {"Major Version": 1, "Minor Version": 1, "Application Version": "1.4.5.7", "Date": dt.datetime(YEAR, 12, 16),
+           "Music Folder": "file:///Users/alex/Music/Music/Media/", "Tracks": tracks, "Playlists": []}
+    return {"Library.xml": plistlib.dumps(doc).decode("utf-8")}
+
+
 BUILDERS = {
     "netflix": netflix_full, "netflix_quick": netflix_quick, "youtube": youtube, "spotify": spotify, "strava": strava,
     "goodreads": goodreads, "letterboxd": letterboxd, "tinder": tinder, "hinge": hinge, "instagram": instagram,
     "tiktok": tiktok, "whatsapp": whatsapp, "discord": discord, "generic": generic_csv,
     "amazon": amazon, "uber": uber, "reddit": reddit, "x": x, "telegram": telegram, "snapchat": snapchat,
     "facebook": facebook, "apple_music": apple_music, "apple_health": apple_health,
+    "browser": browser, "apple_music_library": apple_music_library,
 }
 
 

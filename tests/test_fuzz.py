@@ -90,7 +90,13 @@ class Fuzz(unittest.TestCase):
             for n, files in base.items():
                 mutated = {}
                 for k, v in files.items():
-                    if isinstance(v, str):
+                    if isinstance(v, bytes):  # SQLite history: flip bytes past the header, sometimes cut it short
+                        b = bytearray(v)
+                        for _ in range(r.randint(1, 40)):
+                            i = r.randrange(100, len(b))
+                            b[i] = r.randrange(256)
+                        mutated[k] = bytes(b[: r.randrange(100, len(b))] if r.random() < 0.15 else b)
+                    elif isinstance(v, str):
                         mutated[k] = mutate_text(v, r)
                     else:
                         txt = json.dumps(mutate_obj(copy.deepcopy(v), r))
@@ -113,7 +119,8 @@ class Fuzz(unittest.TestCase):
                  "watch-history.html", "Streaming_History_Audio_0.json", "activities.csv", "goodreads_library_export.csv",
                  "diary.csv", "data.json", "matches.json", "your_instagram_activity/messages/inbox/a_1/message_1.json",
                  "your_instagram_activity/likes/liked_posts.json", "user_data_tiktok.json", "WhatsApp Chat with X.txt",
-                 "messages/c1/messages.json", "messages/index.json", "random.csv"]
+                 "messages/c1/messages.json", "messages/index.json", "random.csv", "Default/History", "places.sqlite",
+                 "Library.xml"]
         for i in range(60):
             files = {}
             for n in r.sample(names, 3):
