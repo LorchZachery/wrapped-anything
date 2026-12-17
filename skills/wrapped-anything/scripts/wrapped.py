@@ -57,6 +57,10 @@ def build_args(argv=None):
     ap.add_argument("--profile", help="Netflix: only this profile")
     ap.add_argument("--date-order", choices=["mdy", "dmy"], help="How to read dates like 03/04/24 when the file can't tell")
     ap.add_argument("--units", choices=["km", "mi"], help="Distance units (default: km for Strava, miles for Uber, what your Health app uses)")
+    ap.add_argument("--file", help="Any other app: which file (or files) to read, by part of the name or a regex; detect.py lists them")
+    ap.add_argument("--unit", help="Any other app: what one row is, for the cards (for example 'message', 'reading session', 'workout')")
+    ap.add_argument("--amount-divide", type=float, help="Any other app: divide the amount column by this (for example 100000 for centimeters to km)")
+    ap.add_argument("--amount-label", help="Any other app: what the amount is after dividing (for example 'km')")
     ap.add_argument("--date-col", help="generic: the date column")
     ap.add_argument("--title-col", help="generic: the name column (what the thing is)")
     ap.add_argument("--group-col", help="generic: the grouping column (artist, category, type...)")
@@ -128,6 +132,10 @@ def anonymize(adapter, events, me):
         return names[(prefix, name)]
 
     for e in events:
+        if adapter.ID == "generic":
+            if e["extra"].get("person"):
+                e["group"] = alias(e["group"], "Person")
+            continue
         if adapter.ID == "discord":
             if e["extra"].get("dm"):
                 e["title"] = alias(e["title"], "Person")
@@ -275,7 +283,8 @@ def main(argv=None):
     src = Source(args.paths)
     found = pick_adapters(src, args)
     ctx = {"tz": tz, "me": args.me, "profile": args.profile, "date_order": args.date_order, "units": args.units,
-           "date_col": args.date_col, "title_col": args.title_col, "group_col": args.group_col,
+           "date_col": args.date_col, "file": args.file, "unit": args.unit,
+           "amount_divide": args.amount_divide, "amount_label": args.amount_label, "title_col": args.title_col, "group_col": args.group_col,
            "duration_col": args.duration_col, "amount_col": args.amount_col}
     recaps, errors = [], []
     for a, files in found:

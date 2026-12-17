@@ -859,6 +859,81 @@ def apple_music_library(r=None):
     return {"Library.xml": plistlib.dumps(doc).decode("utf-8")}
 
 
+# ---- apps with no adapter of their own (the generic path), in their real file layouts
+
+
+def kindle(r=None):
+    """Amazon 'Your Kindle data': reading sessions, plus a small unrelated table."""
+    r = r or rng(40)
+    rows = []
+    for d in days_of(YEAR, r, 0.5):
+        for _ in range(r.randint(1, 3)):
+            s = evening_time(r, d, 21, 2)
+            ms = r.randint(5, 90) * 60000
+            rows.append([s.strftime("%Y-%m-%dT%H:%M:%S.000Z"), (s + dt.timedelta(milliseconds=ms)).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                         r.choice(["B0ABCDEF01", "B0ABCDEF02", "B0ABCDEF03"]), weighted(r, ["Kindle E-reader", "iPhone", "Android"]),
+                         "Amazon.com", str(ms), str(r.randint(3, 120)), "203.0.113.4"])
+    head = ["start_timestamp", "end_timestamp", "ASIN", "device_family", "marketplace_name", "total_reading_milliseconds",
+            "number_of_page_flips", "ip_address"]
+    return {"Kindle/Kindle.Devices.ReadingSession/Kindle.Devices.ReadingSession.csv": csv_text(head, rows),
+            "Kindle/Kindle.Devices.Registration/Kindle.Devices.Registration.csv": csv_text(
+                ["registration_date", "device_family", "serial_number"], [["2024-02-01T10:00:00Z", "Kindle E-reader", "G000XX"]])}
+
+
+def garmin(r=None):
+    """Garmin Connect export: activities nested two levels down, times in ms since 1970, distance in cm."""
+    r = r or rng(41)
+    acts = []
+    for d in days_of(YEAR, r, 0.45):
+        kind = weighted(r, ["running", "cycling", "strength_training", "hiking"])
+        s = dt.datetime(d.year, d.month, d.day, r.randint(6, 18), r.randrange(60), tzinfo=UTC)
+        ms = r.uniform(20, 120) * 60000
+        acts.append({"activityId": r.randint(10 ** 9, 10 ** 10), "name": f"Denver {kind.replace('_', ' ').title()}",
+                     "activityType": kind, "sportType": kind.upper(), "startTimeGmt": s.timestamp() * 1000,
+                     "startTimeLocal": (s - dt.timedelta(hours=7)).timestamp() * 1000, "duration": ms,
+                     "distance": r.uniform(2, 40) * 100000 if kind != "strength_training" else 0.0,
+                     "calories": r.uniform(100, 900), "startLatitude": 39.7, "startLongitude": -105.0,
+                     "summarizedDiveInfo": {"summarizedDiveGases": []}})
+    return {"DI_CONNECT/DI-Connect-Fitness/user@example.com_0_summarizedActivities.json": [{"summarizedActivitiesExport": acts}],
+            "DI_CONNECT/DI-Connect-User/user-profile.json": {"userName": "user@example.com", "birthDate": "1990-01-01"}}
+
+
+def google_fit(r=None):
+    """Google Takeout Fit: one JSON object per session file."""
+    r = r or rng(42)
+    out = {}
+    for d in days_of(YEAR, r, 0.4):
+        kind = weighted(r, ["walking", "running", "biking"])
+        s = dt.datetime(d.year, d.month, d.day, r.randint(12, 23), r.randrange(60), tzinfo=UTC)
+        secs = round(r.uniform(600, 5400), 1)
+        out[f"Takeout/Fit/All Sessions/{s.strftime('%Y-%m-%dT%H_%M_%S')}_{kind.upper()}.json"] = {
+            "fitnessActivity": kind, "startTime": s.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "endTime": (s + dt.timedelta(seconds=secs)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "duration": f"{secs}s",
+            "segment": [{"fitnessActivity": kind}], "aggregate": [{"metricName": "com.google.step_count.delta", "intValue": 1200}]}
+    return out
+
+
+SLACK_PEOPLE = [("U01AAAA", "Alex Doe"), ("U02BBBB", "Morgan Lee"), ("U03CCCC", "Sam Rivera"), ("U04DDDD", "Jo Park")]
+
+
+def slack(r=None):
+    """Slack workspace export: a folder per channel, one JSON list of messages per day."""
+    r = r or rng(43)
+    out = {"channels.json": [{"id": "C1", "name": "general", "created": 1600000000}, {"id": "C2", "name": "random", "created": 1600000001}],
+           "users.json": [{"id": u, "real_name": n, "updated": 1700000000} for u, n in SLACK_PEOPLE]}
+    for ch in ("general", "random"):
+        for d in days_of(YEAR, r, 0.5):
+            msgs = []
+            for _ in range(r.randint(1, 12)):
+                uid, name = weighted(r, SLACK_PEOPLE)
+                t = evening_time(r, d, 14, 3)
+                msgs.append({"type": "message", "user": uid, "text": "SECRET-MESSAGE-TEXT see you at lunch",
+                             "ts": f"{t.timestamp():.6f}", "user_profile": {"real_name": name, "display_name": name.split()[0].lower()},
+                             "blocks": [{"type": "rich_text"}]})
+            out[f"{ch}/{d.isoformat()}.json"] = msgs
+    return out
+
+
 BUILDERS = {
     "netflix": netflix_full, "netflix_quick": netflix_quick, "youtube": youtube, "spotify": spotify, "strava": strava,
     "goodreads": goodreads, "letterboxd": letterboxd, "tinder": tinder, "hinge": hinge, "instagram": instagram,
@@ -866,6 +941,7 @@ BUILDERS = {
     "amazon": amazon, "uber": uber, "reddit": reddit, "x": x, "telegram": telegram, "snapchat": snapchat,
     "facebook": facebook, "apple_music": apple_music, "apple_health": apple_health,
     "browser": browser, "apple_music_library": apple_music_library,
+    "kindle": kindle, "garmin": garmin, "google_fit": google_fit, "slack": slack,
 }
 
 

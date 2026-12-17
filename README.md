@@ -46,7 +46,7 @@ Extended streaming history gives minutes, plays, top artists and songs for any y
 Usually, yes. Start the full request, then make a recap now from the fastest source: Netflix's instant viewing activity, a Takeout with only YouTube history, the Apple Health export, Apple Music's Library.xml, or your browser's own history file, which gives YouTube videos, Netflix sessions and Reddit communities from Chrome, Edge, Firefox or Safari the same day. The recap says which days it covers, and you can run it again when the full download arrives. Spotify's extended history and Discord have no same-day source.
 
 ### Can I make a Wrapped for anything else?
-Yes. Any CSV or JSON list with dates works: a coffee log, orders, workouts, reading logs. Columns are guessed and can be set by name.
+Yes. Give it any app's data download: Kindle reading sessions, Garmin or Google Fit workouts, a Slack export, a coffee log. It finds the records with dates, proposes which columns mean what, and makes the cards once you confirm.
 
 ## Example cards
 
@@ -130,7 +130,7 @@ Every number is a plain count or sum of the records in your export; [references/
 
 **Why no hours for YouTube or TikTok?** Their exports list what you watched and when, but not for how long. The skill doesn't guess; TikTok gets "time in scrolling sessions", measured from first to last video of each sitting.
 
-**Which apps are next?** Bumble, Snapchat, Apple Health and Garmin are on the list. Until then, any CSV or JSON with dates works with `--app generic`.
+**What about an app that isn't listed?** Give it the export anyway. It finds the file with a date on each record (CSV, JSON nested at any depth, JSON Lines, a folder of daily files), proposes which columns mean the date, name, person, duration and amount, and your assistant checks that with you before making the recap. Tested on Kindle, Garmin, Google Fit and Slack exports.
 
 **Is this affiliated with Spotify, Netflix or any app shown?** No. "Wrapped" here describes the style of recap. The cards use their own design and no app logos.
 
