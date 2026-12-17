@@ -310,6 +310,13 @@ class Source:
         p = os.path.expanduser(p)
         if not os.path.exists(p):
             raise WrappedError(f"Not found: {p}")
+        if os.path.isfile(p):
+            try:
+                open(p, "rb").close()
+            except PermissionError:
+                # macOS guards Safari's History.db and other apps' folders even when ls can see them.
+                raise WrappedError(f"Can't read {p}: permission denied. On a Mac, copy the file somewhere else in "
+                                   "Finder first (Cmd+Shift+G opens the folder), then run this on the copy.")
         if os.path.isdir(p):
             for root, dirs, files in os.walk(p):
                 dirs.sort()
