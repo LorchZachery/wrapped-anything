@@ -1,6 +1,8 @@
 # Wrapped Anything: Netflix Wrapped, Strava Wrapped, Tinder Wrapped, Instagram and TikTok Wrapped from Your Own Data
 
-An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, ready for Stories.
+An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, and one button turns the whole recap into a story video (MP4), ready for Instagram and TikTok.
+
+[Guide and FAQ for each app](https://lorchlabs.com/skills/wrapped-anything) · [Tinder Wrapped](https://lorchlabs.com/wrapped/tinder-wrapped) · [Netflix Wrapped](https://lorchlabs.com/wrapped/netflix-wrapped) · [TikTok Wrapped](https://lorchlabs.com/wrapped/tiktok-wrapped)
 
 Everything runs **on your own computer** with plain Python. Nothing is uploaded, and the text of your messages is never shown, only counted.
 
