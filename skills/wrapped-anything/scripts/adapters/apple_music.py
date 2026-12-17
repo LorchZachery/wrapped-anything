@@ -7,13 +7,17 @@ Media Type, UTC Offset In Seconds) and, when that is missing, "Apple Music - Pla
 A play counts from 30 seconds, like Spotify. Newer exports dropped the artist column from Play Activity;
 the artist then comes from Container Artist Name, or from the daily file's Track Description when the
 same song appears there.
+
+Same-day option: the Music app (Mac, or Apple Music / iTunes on Windows) > File > Library > Export Library
+writes Library.xml at once. It has all-time play counts per song (no date for each play), so it makes an
+all-time recap of top songs, artists and estimated listening time while the privacy request is pending.
 """
 import collections
 import datetime as dt
 import re
 
 import recap as R
-from wrappedkit import clean, dict_rows, event, parse_iso, to_float
+from wrappedkit import WrappedError, clean, dict_rows, event, parse_iso, to_float
 
 ID = "apple_music"
 LABEL = "Apple Music"
@@ -23,12 +27,16 @@ MIN_MS = 30000
 
 def detect(src):
     out = src.find(r"(^|/)Apple Music Play Activity[^/]*\.csv$") + src.find(r"(^|/)Apple Music - Play History Daily Tracks[^/]*\.csv$")
-    if out:
-        return out
-    for f in src.find(r"\.csv$"):
-        head = src.head(f, 4096).decode("utf-8", "replace").split("\n", 1)[0]
-        if ("Play Duration Milliseconds" in head and ("Song Name" in head or "Content Name" in head)) or \
-                ("Track Description" in head and "Date Played" in head):
+    if not out:
+        for f in src.find(r"\.csv$"):
+            head = src.head(f, 4096).decode("utf-8", "replace").split("\n", 1)[0]
+            if ("Play Duration Milliseconds" in head and ("Song Name" in head or "Content Name" in head)) or \
+                    ("Track Description" in head and "Date Played" in head):
+                out.append(f)
+    for f in src.find(r"\.xml$"):
+        head = src.head(f, 4096).decode("utf-8", "replace")
+        if "<plist" in head and ("<key>Tracks</key>" in head or "<key>Music Folder</key>" in head
+                                 or "<key>Application Version</key>" in head):
             out.append(f)
     return out
 
@@ -41,8 +49,54 @@ def _g(r, *names):
     return ""
 
 
+def _library(src, f):
+    """Music / iTunes Library.xml (a plist): one event per song with its all-time play count."""
+    import plistlib
+    try:
+        d = plistlib.loads(src.read_bytes(f))
+    except Exception as e:  # malformed or not a plist
+        raise WrappedError(f"{f} could not be read as a Music library file ({type(e).__name__}). Export it again "
+                           "with File > Library > Export Library.")
+    out, skipped = [], 0
+    tracks = d.get("Tracks") if isinstance(d, dict) else None
+    for t in (tracks.values() if isinstance(tracks, dict) else []):
+        if not isinstance(t, dict):
+            continue
+        if t.get("Podcast") or t.get("Movie") or t.get("TV Show") or t.get("Music Video") or t.get("Audiobook"):
+            skipped += 1
+            continue
+        plays = t.get("Play Count")
+        if not isinstance(plays, int) or not (0 < plays < 1_000_000):
+            continue
+        ms = t.get("Total Time") if isinstance(t.get("Total Time"), int) and 0 < t.get("Total Time") < 86_400_000 else 0
+        when = t.get("Play Date UTC") or t.get("Date Added")
+        if not isinstance(when, dt.datetime):
+            when = dt.datetime(2000, 1, 1)
+        when = when.replace(tzinfo=dt.timezone.utc) if when.tzinfo is None else when
+        added = t.get("Date Added") if isinstance(t.get("Date Added"), dt.datetime) else None
+        out.append(event(ID, "library", when, clean(t.get("Name")), clean(t.get("Artist") or t.get("Album Artist")),
+                         plays * ms / 1000.0, count=plays, date_only=True,
+                         extra={"album": clean(t.get("Album")), "skips": t.get("Skip Count") if isinstance(t.get("Skip Count"), int) else 0,
+                                "added": added.year if added else None}))
+    return out, skipped
+
+
 def parse(src, files, ctx):
     events, notes = [], []
+    xml = [f for f in files if f.lower().endswith(".xml")]
+    if xml and len(xml) == len(files):
+        skipped = 0
+        for f in xml:
+            ev, sk = _library(src, f)
+            events += ev
+            skipped += sk
+        notes.append("Made from the Music app's library file: all-time play counts per song, with no date for each "
+                     "play, so there is no time of day, streak or by-month card. Minutes are play counts times song length "
+                     "(an estimate: skipped plays count in full). The privacy download (Apple Music Play Activity.csv) adds dates.")
+        if skipped:
+            notes.append(f"Left out {R.plural(skipped, 'podcast, video or audiobook')}.")
+        return {"events": events, "notes": notes, "facts": {"all_time_only": True, "library": True}}
+    files = [f for f in files if not f.lower().endswith(".xml")]
     activity, daily = [], []
     for f in files:
         head, rows = dict_rows(src.read_csv(f))
@@ -116,7 +170,41 @@ def parse(src, files, ctx):
     return {"events": events, "notes": notes, "facts": {}}
 
 
+def _library_cards(ev, ctx, parsed):
+    plays = R.total(ev)
+    secs = R.total(ev, "seconds")
+    cs = [R.big("Plays", R.n(plays), f"about {R.n(round(secs / 60))} minutes · {R.plural(len(ev), 'song')} played", "🎧")]
+    by_plays = lambda v: R.plural(v, "play")
+    artists = [e for e in ev if e["group"]]
+    if artists:
+        cs.append(R.top("Top artists", R.top_items(artists, "group", 5, None, by_plays),
+                        note=f"{R.plural(len(R.counter(artists, 'group')), 'artist')} in all"))
+    top = sorted(ev, key=lambda e: (-e["count"], e["title"]))[:5]
+    cs.append(R.top("Top songs", [(e["title"] + (f" · {e['group']}" if e["group"] else ""), by_plays(e["count"]), None) for e in top]))
+    albums = [dict(e, group=e["extra"]["album"]) for e in ev if e["extra"].get("album")]
+    if albums:
+        cs.append(R.top("Top albums", R.top_items(albums, "group", 5, None, by_plays)))
+    skips = sum(e["extra"].get("skips", 0) for e in ev)
+    if skips:
+        cs.append(R.big("Skips", R.n(skips), f"{R.pct(skips, plays + skips):.0f}% of the times a song started", "⏭️"))
+    yrs = {}
+    for e in ev:
+        if e["extra"].get("added"):
+            yrs[e["extra"]["added"]] = yrs.get(e["extra"]["added"], 0) + 1
+    if len(yrs) >= 2:
+        ks = sorted(yrs)
+        cs.append(R.bars("Songs added by year", [str(k) for k in ks], [yrs[k] for k in ks]))
+    if artists:
+        c = R.counter(artists, "group")
+        a, v = c.most_common(1)[0]
+        if v / (sum(c.values()) or 1) >= 0.2 and len(c) >= 5:
+            cs.append(R.line("Superfan", f"{v / sum(c.values()):.0%} of your plays went to {a}."))
+    return cs
+
+
 def cards(ev, ctx, parsed):
+    if (parsed.get("facts") or {}).get("library"):
+        return _library_cards(ev, ctx, parsed)
     secs = R.total(ev, "seconds")
     plays = R.total(ev)
     w = lambda e: e["seconds"] or 0

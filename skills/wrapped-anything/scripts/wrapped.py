@@ -192,8 +192,12 @@ def make_recap(adapter, src, files, args, tz, ctx):
         if me and isinstance(parsed.get("facts"), dict) and getattr(adapter, "PEOPLE", False):
             parsed["facts"]["me"] = "You"
     start, end, label, all_time = period_for(events, args, tz)
-    sel = R.clip(events, start, end)
     notes = list(src.notes) + list(parsed.get("notes") or [])
+    if (parsed.get("facts") or {}).get("all_time_only") and not all_time:
+        # e.g. a music library file: all-time play counts with no date per play, so a year can't be cut out
+        notes.append(f"This file only has all-time totals (no date for each play), so the recap covers all time, not {label}.")
+        start, end, label, all_time = None, None, "All time", True
+    sel = R.clip(events, start, end)
     if any(not e.get("date_only") for e in events):
         notes.append(tz_note)
         if auto and not offsets and (events[0]["at"].utcoffset() or dt.timedelta(0)) == dt.timedelta(0):
@@ -205,19 +209,29 @@ def make_recap(adapter, src, files, args, tz, ctx):
         raise WrappedError(f"No {adapter.LABEL} data in {label}. The export covers {first} to {last} "
                            f"(years: {', '.join(map(str, years))}).")
     s0, s1 = sel[0]["at"].date(), sel[-1]["at"].date()
-    if start and s0 > start + dt.timedelta(days=31):
+    covered = (s1 - s0).days + 1
+    only_totals = bool((parsed.get("facts") or {}).get("all_time_only"))
+    partial = bool(start and end and not all_time and covered < 0.6 * ((min(end, dt.date.today()) - start).days + 1))
+    if start and s0 > start + dt.timedelta(days=31) and not partial:
         notes.append(f"Your {adapter.LABEL} data for this period starts on {s0}, so earlier months are empty.")
     if not args.year and not args.start and not all_time and last.year > end.year:
         notes.append(f"Recapping {end.year}: {last.year} has only a few days of data so far. Use --year {last.year} for it.")
-    if end and s1 < end - dt.timedelta(days=1) and not all_time:
+    if end and s1 < end - dt.timedelta(days=1) and not all_time and not partial:
         notes.append(f"Data runs through {s1}.")
+    if partial:
+        notes.append(f"Partial data: the data covers {R.plural(covered, 'day')} of the period ({s0} to {s1}), "
+                     "so totals are for those days only. If this came from a quick or narrowed download, run again on the full download "
+                     "when it arrives.")
+    elif all_time and covered < 120 and not only_totals:
+        notes.append(f"Partial data: this export covers only {R.plural(covered, 'day')} ({s0} to {s1}), "
+                     "so 'all time' here means those days.")
     ctx2 = dict(ctx, all_time=all_time, period_filtered=not all_time and (first < (start or first) or last > (end or last)))
     cards = adapter.cards(sel, ctx2, parsed)
     if all_time:
         for c in cards:
             if c.get("type") == "bars" and list(c.get("labels") or []) == list(R.MONTHS) and s0.year != s1.year:
                 c["note"] = "; ".join(x for x in ("All years added together", c.get("note")) if x)
-    if all_time and sel:
+    if all_time and sel and not only_totals:
         cards.insert(1, R.big("Since", R.day_text(s0), f"{R.plural((s1 - s0).days + 1, 'day')} of history"))
     label_app = adapter.LABEL
     if adapter.ID == "generic":
@@ -225,10 +239,10 @@ def make_recap(adapter, src, files, args, tz, ctx):
     headline = f"{label} {label_app} Wrapped" if not all_time else f"All-time {label_app} Wrapped"
     if args.start:
         headline = f"{label_app} Wrapped"
-    sub = f"{R.date_text(s0)} to {R.date_text(s1)}"
+    sub = f"{R.date_text(s0)} to {R.date_text(s1)}" if not only_totals else "All-time play counts from your library"
     return {"app": adapter.ID, "label": label_app, "colors": adapter.COLORS, "period": label, "headline": headline,
             "sub": sub, "cards": cards, "notes": notes, "events_in_period": len(sel), "events_total": len(events),
-            "data_first": first.isoformat(), "data_last": last.isoformat(),
+            "data_first": first.isoformat(), "data_last": last.isoformat(), "days_covered": None if only_totals else covered, "partial": partial,
             "files": [f"file {i + 1}" for i in range(len(files))] if args.hide_names else files}, parsed
 
 

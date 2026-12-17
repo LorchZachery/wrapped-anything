@@ -21,7 +21,8 @@ APPS = {"netflix": ("netflix", []), "youtube": ("youtube", ["--app", "youtube"])
         "spotify": ("spotify", []), "strava": ("strava", []), "goodreads": ("goodreads", []), "letterboxd": ("letterboxd", []),
         "tinder": ("tinder", []), "hinge": ("hinge", []), "instagram": ("instagram", []), "tiktok": ("tiktok", []),
         "whatsapp": ("whatsapp", ["--me", "Alex"]), "discord": ("discord", []), "any-csv": ("generic", ["--title", "Coffee"]),
-        "apple-music": ("apple_music", ["--tz=-07:00"]), "apple-health": ("apple_health", ["--tz=-07:00"]), "amazon": ("amazon", []), "uber": ("uber", []),
+        "apple-music": ("apple_music", ["--tz=-07:00"]), "apple-health": ("apple_health", ["--tz=-07:00"]), "browser-history": ("browser", ["--tz=-07:00"]),
+        "apple-music-library": ("apple_music_library", []), "amazon": ("amazon", []), "uber": ("uber", []),
         "x": ("x", []), "reddit": ("reddit", []), "snapchat": ("snapchat", []), "telegram": ("telegram", []),
         "facebook": ("facebook", [])}
 ONLY = set(sys.argv[1:])

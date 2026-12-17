@@ -26,7 +26,7 @@ Tinder: app opens, swipes, right-swipe rate, matches, match rate, messages and y
 Instagram: messages sent and received, top chats, posts and stories, accounts you liked most. TikTok: videos watched, your longest scrolling session, likes, top searches. WhatsApp: who texts most, words, top emoji, who starts conversations, streaks. Discord: messages, top servers, channels and DMs.
 
 ### Apple Health year in review and Apple Music Wrapped for all time
-Apple Health: steps (without counting iPhone and Watch twice), 10,000-step days, distance, flights climbed, workouts by type and average sleep, from the Health app's export.zip. Apple Music: minutes, plays, top artists and songs, and when you listen, from Apple's privacy data download.
+Apple Health: steps (without counting iPhone and Watch twice), 10,000-step days, distance, flights climbed, workouts by type and average sleep, from the Health app's export.zip. Apple Music: minutes, plays, top artists and songs, and when you listen, from Apple's privacy data download, or today from the Music app's Library.xml (all-time play counts).
 
 ### Snapchat, Facebook Messenger, Telegram, X (Twitter) and Reddit Wrapped
 Snapchat: chats and snaps sent, top friends. Messenger (including encrypted chats): messages sent and received, top chats, reactions. Telegram: messages, top chats, stickers and voice notes, top emoji. X: posts, replies, likes you got, your biggest hit, top hashtags. Reddit: comments, top subreddits, votes, streaks. Message and post text is never shown.
@@ -39,6 +39,9 @@ Books read, pages, ratings, longest book, most-read authors; films logged, rewat
 
 ### Spotify Wrapped for all time
 Extended streaming history gives minutes, plays, top artists and songs for any year or all time. (For deeper Spotify stats, see the dedicated spotify-all-time-stats skill.)
+
+### My data request says up to 30 days. Can I get a recap today?
+Usually, yes. Start the full request, then make a recap now from the fastest source: Netflix's instant viewing activity, a Takeout with only YouTube history, the Apple Health export, Apple Music's Library.xml, or your browser's own history file, which gives YouTube videos, Netflix sessions and Reddit communities from Chrome, Edge, Firefox or Safari the same day. The recap says which days it covers, and you can run it again when the full download arrives. Spotify's extended history and Discord have no same-day source.
 
 ### Can I make a Wrapped for anything else?
 Yes. Any CSV or JSON list with dates works: a coffee log, orders, workouts, reading logs. Columns are guessed and can be set by name.
@@ -102,6 +105,8 @@ Download your data (the skill tells you how for each app and how long it takes),
 - "Strava year in review in miles."
 - "How much did I spend on Amazon in 2026?" (with the Your Orders download)
 - "Apple Health year in review from my export.zip."
+- "My Spotify data takes 30 days. What can I make today?"
+- "YouTube Wrapped from my Chrome history file."
 - "Make a Wrapped from my coffee log spreadsheet."
 
 ## The scripts
