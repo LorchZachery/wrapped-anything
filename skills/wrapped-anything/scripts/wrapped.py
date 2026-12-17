@@ -104,9 +104,9 @@ def pick_adapters(src, args):
 
 
 def anonymize(adapter, events, me):
-    if not getattr(adapter, "PEOPLE", False):
-        return
     names = {}
+    if not getattr(adapter, "PEOPLE", False):
+        return names
 
     def alias(name, prefix):
         if not name:
@@ -128,6 +128,17 @@ def anonymize(adapter, events, me):
         e["group"] = alias(e["group"], prefix)
         if "sender" in e["extra"]:
             e["extra"]["sender"] = alias(e["extra"]["sender"], "Person")
+    return names
+
+
+def scrub(text, names, me):
+    """Swap real names for their aliases in free text (notes quote chat and sender names)."""
+    swap = {n: a for (_, n), a in names.items()}
+    if me:
+        swap[me] = "You"
+    for n in sorted(swap, key=len, reverse=True):
+        text = text.replace(n, swap[n])
+    return text
 
 
 def period_for(events, args, tz):
@@ -168,7 +179,9 @@ def make_recap(adapter, src, files, args, tz, ctx):
     events.sort(key=lambda e: e["at"])
     if args.hide_names:
         me = (parsed.get("facts") or {}).get("me") or args.me
-        anonymize(adapter, events, me)
+        names = anonymize(adapter, events, me)
+        if names or me:
+            parsed["notes"] = [scrub(n, names, me) for n in parsed.get("notes") or []]
         if me and isinstance(parsed.get("facts"), dict) and getattr(adapter, "PEOPLE", False):
             parsed["facts"]["me"] = "You"
     start, end, label, all_time = period_for(events, args, tz)
