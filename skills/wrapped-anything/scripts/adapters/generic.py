@@ -19,6 +19,9 @@ DATE_HINT = re.compile(r"date|time|when|timestamp|created|played|watched|started
 TITLE_HINT = re.compile(r"title|name|track|song|item|book|film|movie|episode|description|product|subject", re.I)
 GROUP_HINT = re.compile(r"artist|author|channel|show|category|type|group|genre|series|brand|store|merchant|sport|place", re.I)
 DUR_HINT = re.compile(r"duration|length|elapsed|minutes|seconds|ms_?played|time spent|runtime", re.I)
+PRIVATE = re.compile(r"payment|card|address|\bip\b|ip address|e-?mail|phone|tracking|account (number|id)|iban|"
+                     r"routing|ssn|password|serial|gift (message|recipient|sender)|billing|shipping address|lat(itude)?$|"
+                     r"lng|lon(gitude)?$|coordinates", re.I)
 AMT_HINT = re.compile(r"amount|total|price|cost|distance|pages|steps|calories|quantity|qty|value", re.I)
 
 
@@ -56,7 +59,7 @@ def _pick(head, rows, hint, want, exclude):
     best, score = None, 0
     sample = rows[:200]
     for h in head:
-        if h in exclude:
+        if h in exclude or PRIVATE.search(h):
             continue
         vals = [r.get(h, "") for r in sample if r.get(h, "").strip()]
         if not vals:

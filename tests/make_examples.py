@@ -20,7 +20,11 @@ OUT = os.path.join(ROOT, "examples")
 APPS = {"netflix": ("netflix", []), "youtube": ("youtube", ["--app", "youtube"]), "youtube-music": ("youtube", ["--app", "youtube_music"]),
         "spotify": ("spotify", []), "strava": ("strava", []), "goodreads": ("goodreads", []), "letterboxd": ("letterboxd", []),
         "tinder": ("tinder", []), "hinge": ("hinge", []), "instagram": ("instagram", []), "tiktok": ("tiktok", []),
-        "whatsapp": ("whatsapp", ["--me", "Alex"]), "discord": ("discord", []), "any-csv": ("generic", ["--title", "Coffee"])}
+        "whatsapp": ("whatsapp", ["--me", "Alex"]), "discord": ("discord", []), "any-csv": ("generic", ["--title", "Coffee"]),
+        "apple-music": ("apple_music", ["--tz=-07:00"]), "apple-health": ("apple_health", ["--tz=-07:00"]), "amazon": ("amazon", []), "uber": ("uber", []),
+        "x": ("x", []), "reddit": ("reddit", []), "snapchat": ("snapchat", []), "telegram": ("telegram", []),
+        "facebook": ("facebook", [])}
+ONLY = set(sys.argv[1:])
 PICK = {"heat", "top", "big", "line"}
 
 
@@ -44,6 +48,8 @@ def main():
     browser = render.find_browser()
     tmp = tempfile.mkdtemp()
     for name, (builder, args) in APPS.items():
+        if ONLY and name not in ONLY:
+            continue
         z = F.write_zip(os.path.join(tmp, f"{builder}.zip"), F.BUILDERS[builder]())
         html_out = os.path.join(OUT, f"{name}-example.html")
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "wrapped.py"), z, "--year", str(F.YEAR), "--tz", "UTC",

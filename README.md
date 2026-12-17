@@ -1,6 +1,6 @@
 # Wrapped Anything: Netflix Wrapped, Strava Wrapped, Tinder Wrapped, Instagram and TikTok Wrapped from Your Own Data
 
-An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Strava, Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord or Spotify, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, ready for Stories.
+An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, ready for Stories.
 
 Everything runs **on your own computer** with plain Python. Nothing is uploaded, and the text of your messages is never shown, only counted.
 
@@ -25,6 +25,15 @@ Tinder: app opens, swipes, right-swipe rate, matches, match rate, messages and y
 ### Instagram Wrapped, TikTok Wrapped, WhatsApp Wrapped and Discord Wrapped
 Instagram: messages sent and received, top chats, posts and stories, accounts you liked most. TikTok: videos watched, your longest scrolling session, likes, top searches. WhatsApp: who texts most, words, top emoji, who starts conversations, streaks. Discord: messages, top servers, channels and DMs.
 
+### Apple Health year in review and Apple Music Wrapped for all time
+Apple Health: steps (without counting iPhone and Watch twice), 10,000-step days, distance, flights climbed, workouts by type and average sleep, from the Health app's export.zip. Apple Music: minutes, plays, top artists and songs, and when you listen, from Apple's privacy data download.
+
+### Snapchat, Facebook Messenger, Telegram, X (Twitter) and Reddit Wrapped
+Snapchat: chats and snaps sent, top friends. Messenger (including encrypted chats): messages sent and received, top chats, reactions. Telegram: messages, top chats, stickers and voice notes, top emoji. X: posts, replies, likes you got, your biggest hit, top hashtags. Reddit: comments, top subreddits, votes, streaks. Message and post text is never shown.
+
+### How much did I spend on Amazon this year? How many Uber rides did I take?
+Amazon: orders, items, total spent, things you bought again and again, biggest buys, spending by month. Uber: rides, miles, time in the car, money spent, cities and ride types. Addresses and payment details in those files are never used.
+
 ### Goodreads Wrapped and Letterboxd Wrapped
 Books read, pages, ratings, longest book, most-read authors; films logged, rewatches, highest rated, favorite decades.
 
@@ -44,6 +53,8 @@ All examples are made from synthetic data in each app's real export format (the 
 | ![Instagram Wrapped example](examples/instagram-cards.png) | ![TikTok Wrapped example](examples/tiktok-cards.png) |
 | ![WhatsApp Wrapped example](examples/whatsapp-cards.png) | ![Strava Wrapped example](examples/strava-cards.png) |
 | ![YouTube Wrapped example](examples/youtube-cards.png) | ![Discord Wrapped example](examples/discord-cards.png) |
+| ![Apple Health year in review example](examples/apple-health-cards.png) | ![Amazon spending recap example](examples/amazon-cards.png) |
+| ![Snapchat Wrapped example](examples/snapchat-cards.png) | ![Telegram Wrapped example](examples/telegram-cards.png) |
 
 More in [examples/](examples/).
 
@@ -89,6 +100,8 @@ Download your data (the skill tells you how for each app and how long it takes),
 - "Tinder Wrapped for all time from data.json."
 - "Make a Wrapped of my group chat with the guys" (with the exported WhatsApp chat).
 - "Strava year in review in miles."
+- "How much did I spend on Amazon in 2026?" (with the Your Orders download)
+- "Apple Health year in review from my export.zip."
 - "Make a Wrapped from my coffee log spreadsheet."
 
 ## The scripts
@@ -96,7 +109,7 @@ Download your data (the skill tells you how for each app and how long it takes),
 | Script | What it does |
 |---|---|
 | `detect.py` | Says which apps a download holds, which files will be read, how many records and which dates. Changes nothing. |
-| `wrapped.py` | Makes the recap: markdown summary (or `--json`), an HTML page of story cards with "Save image" buttons, and optionally `--svg-dir` / `--png-dir` card files. Options: `--year`, `--all-time`, `--from/--to`, `--tz`, `--app`, `--hide-names`, `--no-credit`, `--me`, `--profile`, `--units mi`, and column options for any CSV. |
+| `wrapped.py` | Makes the recap: markdown summary (or `--json`), an HTML page of story cards with "Save image" buttons, and optionally `--svg-dir` / `--png-dir` card files. Options: `--year`, `--all-time`, `--from/--to`, `--tz`, `--app`, `--hide-names`, `--no-credit`, `--me`, `--profile`, `--units mi`/`km`, and column options for any CSV. |
 
 Every number is a plain count or sum of the records in your export; [references/cards.md](skills/wrapped-anything/references/cards.md) explains each one. [references/apps.md](skills/wrapped-anything/references/apps.md) lists how to get each app's data and what it can show.
 

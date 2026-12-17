@@ -1,11 +1,11 @@
 ---
 name: wrapped-anything
-description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix Wrapped, YouTube and YouTube Music Wrapped, Strava year in review, Goodreads and Letterboxd Wrapped, Tinder and Hinge Wrapped, Instagram Wrapped, TikTok Wrapped, WhatsApp chat Wrapped, Discord Wrapped, Spotify all-time Wrapped, or a Wrapped for any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants all-time stats from a Google Takeout, Netflix viewing history, Strava activities.csv, Tinder data.json, Hinge matches.json, Instagram or TikTok download, WhatsApp chat export or Discord data package, or asks how to get their data to make one. Tested Python scripts count everything on the user's computer, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram and Discord Wrapped, Amazon spending and Uber rides recaps, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants all-time stats from a Google Takeout, Netflix history, Apple Health export.xml, Amazon order history, Uber trips_data.csv, Twitter archive, Telegram result.json, Tinder or Hinge data, or a chat export, or asks how to get their data to make one. Tested Python scripts count everything locally, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Wrapped Anything
@@ -30,14 +30,14 @@ Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths he
 | See what's inside a download (changes nothing) | `python3 scripts/detect.py ~/Downloads/export.zip` |
 | Make the recap (latest year) | `python3 scripts/wrapped.py ~/Downloads/export.zip` |
 | A specific year / all time / a date range | add `--year 2025`, `--all-time`, or `--from 2025-06-01 --to 2025-08-31` |
-| Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, youtube, youtube_music, spotify, strava, goodreads, letterboxd, tinder, hinge, instagram, tiktok, whatsapp, discord, generic) |
+| Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge, instagram, facebook, tiktok, snapchat, x, reddit, whatsapp, telegram, discord, amazon, uber, generic) |
 | Card images | the HTML page has "Save image" buttons; or add `--png-dir cards/` (needs Chrome, Chromium or Edge) or `--svg-dir cards/` |
 | Before sharing | add `--hide-names` (and `--no-credit` to drop the small "made with" line) |
 | Any other app's CSV or JSON | `python3 scripts/wrapped.py file.csv --app generic` (columns are guessed; set `--date-col`, `--title-col`, `--group-col`, `--duration-col`, `--amount-col`, and `--title "My coffee"`) |
 
 `wrapped.py` accepts a .zip (even zips inside zips), an unzipped folder, or single files, and several at once. It prints a markdown summary (or `--json`), and writes `wrapped-<app>-<period>.html` in the current folder (`-o` to choose, `--no-html` to skip). Time of day uses the time zone stored in the export when it has one (YouTube's HTML history does), otherwise this computer's time zone; a note always says which. **If you are running in a cloud sandbox or remote machine, its zone is usually UTC: ask the user where they live and pass `--tz America/Denver` (or `-07:00`)**, or peak hours, night-owl lines and day boundaries will be off.
 
-App-specific options: `--me "Name"` (WhatsApp and Instagram: your name as it appears in chats, to split sent and received; usually found automatically when there are several chats), `--profile NAME` (Netflix: one profile), `--units mi` (Strava), `--date-order dmy` (when dates like 03/04/24 are ambiguous and the script says so).
+App-specific options: `--me "Name"` (WhatsApp, Instagram, Facebook Messenger and Telegram: your name as it appears in chats, to split sent and received; usually found automatically when there are several chats), `--profile NAME` (Netflix: one profile), `--units mi` or `km` (Strava, Uber, Apple Health), `--date-order dmy` (when dates like 03/04/24 are ambiguous and the script says so).
 
 Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 bad arguments.
 
@@ -73,7 +73,12 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image")
 - **Google Takeout with YouTube**: both YouTube and YouTube Music recaps come from the same file, so one run makes both (use `--app youtube` for only one). Takeout's HTML history works, but JSON is more reliable (non-English HTML dates may not parse; the script says when).
 - **WhatsApp**: one exported chat per file. Give several files (or a folder) for a recap across chats. Dates follow the phone's region; the script detects day/month order and says when it can't.
 - **Tinder**: swipes, matches and app opens are daily totals, so there is no time-of-day for them; message times come from your sent messages.
-- **Bumble, Snapchat, Apple Health and other apps** are not supported yet. If the download contains a CSV or JSON list with dates, `--app generic` still makes a recap; otherwise say it isn't supported.
+- **Apple Health**: steps from both iPhone and Watch are not double counted (the higher device wins each day). Big exports (gigabytes) are fine but take a minute.
+- **Amazon and Uber**: money cards use the currency most orders used. Addresses, card numbers and map coordinates in those files are never read into the recap; don't open the files to look.
+- **Data with no dates** (Reddit votes, X likes) is shown as all-time even in a yearly recap, and a note says so.
+- **Snapchat** keeps only about a month of snap history; chat history goes back further.
+- **Facebook Messenger**: most chats are end-to-end encrypted now and come from Messenger's separate "Download secure storage data", not the Facebook download. Give both.
+- **Bumble, Garmin and other apps** are not supported yet. If the download contains a CSV or JSON list with dates, `--app generic` still makes a recap; otherwise say it isn't supported.
 - **Huge exports** (years of Spotify, big group chats): fine; hundreds of thousands of records take seconds.
 - **No code execution available?** Explain how to get the export and what the recap will show, and point to the repository; do not try to count records from a pasted sample.
 
