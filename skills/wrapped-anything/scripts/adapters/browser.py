@@ -63,11 +63,26 @@ def _rows(path):
             for url, title, t in con.execute(q):
                 yield url, title, _when(lambda: dt.datetime.fromtimestamp(t / 1e6, dt.timezone.utc))
         elif {"history_items", "history_visits"} <= tables:  # Safari
-            q = ("select i.url, v.title, v.visit_time from history_visits v join history_items i on i.id = v.history_item")
+            cols = {r[1] for r in con.execute("pragma table_info(history_visits)")}
+            q = "select i.url, v.title, v.visit_time from history_visits v join history_items i on i.id = v.history_item"
+            if {"redirect_destination", "load_successful"} <= cols:
+                # A page that redirected (sign-in hops, short links) or failed to load isn't a page someone saw.
+                q += " where v.redirect_destination is null and v.load_successful != 0"
             for url, title, t in con.execute(q):
                 yield url, title, _when(lambda: SAFARI_EPOCH + dt.timedelta(seconds=t))
         else:
             raise WrappedError("This SQLite file isn't a Chrome, Edge, Firefox or Safari history database.")
+    finally:
+        con.close()
+
+
+def _synced(path):
+    """Safari marks visits that came from the user's other devices through iCloud with origin 1."""
+    con = sqlite3.connect(f"file:{path}?mode=ro&immutable=1", uri=True)
+    try:
+        return con.execute("select 1 from history_visits where origin = 1 limit 1").fetchone() is not None
+    except sqlite3.DatabaseError:
+        return False
     finally:
         con.close()
 
@@ -79,7 +94,7 @@ def _host(u):
 
 def parse(src, files, ctx):
     events, notes = [], []
-    browsers = set()
+    browsers, synced = set(), False
     for f in files:
         if src.sizes.get(f, 0) > MAX_BYTES:
             notes.append(f"Skipped {f}: larger than 2 GB.")
@@ -93,6 +108,7 @@ def parse(src, files, ctx):
                         break
                     fout.write(b)
             browsers.add("Firefox" if f.endswith("places.sqlite") else "Safari" if f.endswith("History.db") else "Chromium")
+            synced = synced or (f.endswith("History.db") and _synced(path))
             last = {}
             try:
                 rows = sorted((x for x in _rows(path) if x[2] is not None), key=lambda x: x[2])
@@ -118,7 +134,9 @@ def parse(src, files, ctx):
                 kind, t, g = "visit", "", host
                 if host.endswith("youtube.com") and (u.path == "/watch" or u.path.startswith("/shorts/")):
                     vid = (parse_qs(u.query).get("v") or [u.path[8:]])[0]
-                    kind, t, g = "youtube", re.sub(r"\s*-\s*YouTube$", "", title) or vid, "Shorts" if u.path.startswith("/shorts/") else ""
+                    # "(3) " is YouTube's unread-notification count, not part of the video's name.
+                    name = re.sub(r"^\(\d+\)\s*", "", re.sub(r"\s*-\s*YouTube$", "", title))
+                    kind, t, g = "youtube", name or vid, "Shorts" if u.path.startswith("/shorts/") else ""
                     if re.fullmatch(r"(\(\d+\)\s*)?YouTube", title or "YouTube"):
                         t = vid
                 elif host.endswith("netflix.com") and u.path.startswith("/watch/"):
@@ -130,8 +148,11 @@ def parse(src, files, ctx):
                 events.append(event(ID, kind, at, t, g, extra={"host": host}))
     if events:
         span = (max(e["at"] for e in events) - min(e["at"] for e in events)).days + 1
-        notes.append(f"Browser history from {', '.join(sorted(browsers))} covers {R.plural(span, 'day')} on this computer only "
-                     "(Chrome keeps about 90 days). Phone and TV viewing isn't here.")
+        where = ("on this Mac and your other Apple devices that sync Safari through iCloud" if synced
+                 else "on this computer only")
+        keeps = " (Chrome keeps about 90 days)" if "Chromium" in browsers else ""
+        notes.append(f"Browser history from {', '.join(sorted(browsers))} covers {R.plural(span, 'day')} {where}{keeps}. "
+                     "Other browsers and TV viewing aren't here.")
     return {"events": events, "notes": notes, "facts": {}}
 
 

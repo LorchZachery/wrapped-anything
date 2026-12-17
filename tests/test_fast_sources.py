@@ -108,6 +108,32 @@ class Browser(unittest.TestCase):
             for label in ("Pages visited", "YouTube videos opened", "Your top sites", "Reddit communities you visited"):
                 self.assertEqual(c[label], self.c[label], f"{kind}: {label}")
 
+    def test_safari_real_schema_skips_redirects_and_failed_loads(self):
+        # Real Safari History.db: redirect hops (sign-in pages, short links) and failed loads are rows too.
+        ep = dt.datetime(2001, 1, 1, tzinfo=UTC)
+        t = lambda h: (dt.datetime(YEAR, 5, 1, h, tzinfo=UTC) - ep).total_seconds()
+        rows = [  # url, title, hour, load_successful, redirect_destination, origin
+            ("https://www.youtube.com/watch?v=abcdefghijk", "(3) Good One - YouTube", 10, 1, None, 0),
+            ("https://www.youtube.com/watch?v=abcdefghijk", "Good One - YouTube", 13, 1, None, 1),
+            ("https://id.example.com/login?next=x", "Sign in", 11, 1, 99, 0),
+            ("https://example.org/a", "A", 12, 0, None, 0),
+            ("https://example.org/b", "B", 12, 1, None, 0)]
+
+        def build(con):
+            con.execute("create table history_items (id integer primary key, url text)")
+            con.execute("create table history_visits (id integer primary key, history_item integer, visit_time real, "
+                        "title text, load_successful boolean default 1, redirect_destination integer, origin integer default 0)")
+            for i, (url, title, h, ok, red, origin) in enumerate(rows, 1):
+                con.execute("insert into history_items values (?,?)", (i, url))
+                con.execute("insert into history_visits (history_item, visit_time, title, load_successful, "
+                            "redirect_destination, origin) values (?,?,?,?,?,?)", (i, t(h), title, ok, red, origin))
+        rec = one(run_json(zip_of({"Safari/History.db": F._sqlite_bytes(build)}, "safari"), "--year", str(YEAR)), "browser")
+        c = cards_by_label(rec)
+        self.assertEqual(num(c["Pages visited"]["value"]), 3)  # two YouTube visits and example.org/b
+        self.assertEqual([(i["name"], num(i["value"])) for i in c["Most rewatched"]["items"]], [("Good One", 2)])
+        self.assertIn("other Apple devices", " ".join(rec["notes"]))
+        self.assertNotIn("Chrome keeps", " ".join(rec["notes"]))
+
     def test_bare_history_file_and_alias(self):
         d = tmpdir()
         p = os.path.join(d, "History")
