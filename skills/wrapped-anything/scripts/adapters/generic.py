@@ -124,7 +124,7 @@ def parse(src, files, ctx):
             if re.fullmatch(r"\s*\d{10}(\d{3})?\s*", v or ""):
                 at = parse_epoch(v)
             if not at:
-                at, _ = parse_loose_date(v, order)
+                at, _ = parse_loose_date(v, order, assume=ctx["tz"])  # a personal log is in local time
             if not at:
                 bad += 1
                 continue
