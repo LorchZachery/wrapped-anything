@@ -377,11 +377,12 @@ def localize(ev, tz, keep_offsets=False):
     return ev
 
 
-def own_offsets(ev):
-    """Distinct non-UTC offsets carried by the export itself, e.g. ['-07:00']."""
+def own_offsets(ev, tz=None):
+    """Distinct non-UTC offsets carried by the export itself, e.g. ['-07:00']. Times an adapter read
+    as local (stamped with tz) are not the export's own."""
     seen = set()
     for e in ev:
-        if e.get("date_only"):
+        if e.get("date_only") or e["at"].tzinfo is tz:
             continue
         off = e["at"].utcoffset() if e["at"].tzinfo else None
         if off not in (None, dt.timedelta(0)):

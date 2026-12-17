@@ -71,7 +71,13 @@ def clean(s):
 def get_tz(name):
     """'local' (default), 'UTC', 'America/Denver', '+02:00' or '-7'. Returns a tzinfo."""
     if not name or name.lower() == "local":
-        return dt.datetime.now().astimezone().tzinfo
+        # The system's named zone keeps daylight saving; a fixed offset would put half the year an hour off.
+        key = (os.environ.get("TZ") or "").lstrip(":") or os.path.realpath("/etc/localtime").partition("zoneinfo/")[2]
+        try:
+            from zoneinfo import ZoneInfo
+            return ZoneInfo(key)
+        except Exception:  # Windows or an unusual setup: today's offset is the best we know
+            return dt.datetime.now().astimezone().tzinfo
     if name.upper() in ("UTC", "Z", "GMT"):
         return UTC
     m = re.fullmatch(r"([+-])(\d{1,2})(?::?(\d{2}))?", name.strip())

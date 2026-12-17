@@ -109,9 +109,9 @@ def pick_adapters(src, args):
 
 
 def anonymize(adapter, events, me):
-    if not getattr(adapter, "PEOPLE", False):
-        return {}
     names = {}
+    if not getattr(adapter, "PEOPLE", False):
+        return names
 
     def alias(name, prefix):
         if not name:
@@ -135,14 +135,16 @@ def anonymize(adapter, events, me):
         e["group"] = alias(e["group"], prefix)
         if "sender" in e["extra"]:
             e["extra"]["sender"] = alias(e["extra"]["sender"], "Person")
-    return {name: a for (_, name), a in names.items()}
+    return names
 
 
-def scrub(text, names):
-    """Replace real names in a note with their aliases (or 'someone' for names seen only in notes)."""
-    for name in sorted(names, key=len, reverse=True):
-        if name and len(name) > 1:
-            text = text.replace(name, names[name])
+def scrub(text, names, me):
+    """Swap real names for their aliases in free text (notes quote chat and sender names)."""
+    swap = {n: a for (_, n), a in names.items()}
+    if me:
+        swap[me] = "You"
+    for n in sorted(swap, key=len, reverse=True):
+        text = text.replace(n, swap[n])
     return text
 
 
@@ -175,24 +177,23 @@ def default_year(events):
 def make_recap(adapter, src, files, args, tz, ctx):
     parsed = adapter.parse(src, files, ctx)
     auto = (args.tz or "local").lower() == "local"
-    offsets = R.own_offsets(parsed["events"]) if auto else []
+    offsets = R.own_offsets(parsed["events"], tz) if auto else []
     events = R.localize(parsed["events"], tz, keep_offsets=bool(offsets))
     tz_note = (f"Times use the time zone stored in the export (UTC{', UTC'.join(offsets)})." if offsets else
                f"Times are shown in {tz_label(tz)}" + (" (this computer's time zone; pass --tz to change it)." if auto else "."))
     if not events:
         return None, parsed
     events.sort(key=lambda e: e["at"])
-    aliases = {}
     if args.hide_names:
         me = (parsed.get("facts") or {}).get("me") or args.me
-        aliases = anonymize(adapter, events, me)
-        if (parsed.get("facts") or {}).get("me"):
-            aliases[parsed["facts"]["me"]] = "You"
+        names = anonymize(adapter, events, me)
+        if names or me:
+            parsed["notes"] = [scrub(n, names, me) for n in parsed.get("notes") or []]
         if me and isinstance(parsed.get("facts"), dict) and getattr(adapter, "PEOPLE", False):
             parsed["facts"]["me"] = "You"
     start, end, label, all_time = period_for(events, args, tz)
     sel = R.clip(events, start, end)
-    notes = list(src.notes) + [scrub(n, aliases) for n in (parsed.get("notes") or [])]
+    notes = list(src.notes) + list(parsed.get("notes") or [])
     if any(not e.get("date_only") for e in events):
         notes.append(tz_note)
         if auto and not offsets and (events[0]["at"].utcoffset() or dt.timedelta(0)) == dt.timedelta(0):

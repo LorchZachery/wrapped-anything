@@ -415,6 +415,8 @@ def svg_to_png(svg_path, png_path, browser):
                "--no-default-browser-check", "--disable-background-networking", "--disable-component-update",
                "--disable-sync", "--disable-extensions", f"--user-data-dir={tmp}/profile",
                f"--window-size={W},{H}", f"--screenshot={os.path.abspath(png_path)}", "file://" + page]
+        if os.path.exists(png_path):
+            os.remove(png_path)  # a card left from an earlier run must not count as success
         try:
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, check=False)
         except (OSError, subprocess.TimeoutExpired):
