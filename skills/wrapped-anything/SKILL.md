@@ -32,6 +32,7 @@ Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths he
 | A specific year / all time / a date range | add `--year 2025`, `--all-time`, or `--from 2025-06-01 --to 2025-08-31` |
 | Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge, instagram, facebook, tiktok, snapchat, x, reddit, whatsapp, telegram, discord, amazon, uber, browser, generic) |
 | Card images | the HTML page has "Save image" buttons; or add `--png-dir cards/` (needs Chrome, Chromium or Edge) or `--svg-dir cards/` |
+| Story video (9:16, for Instagram and TikTok stories) | the HTML page's **Make a story video** button records an MP4 in the browser (Chrome, Edge, Safari); or add `--video-dir videos/` for an MP4 per app (needs ffmpeg and Chrome, Chromium or Edge; `--video-format gif`, `--seconds-per-card 3`) |
 | Before sharing | add `--hide-names` (and `--no-credit` to drop the small "made with" line) |
 | Any other app's CSV or JSON | `python3 scripts/wrapped.py file.csv --app generic` (columns are guessed; set `--date-col`, `--title-col`, `--group-col`, `--duration-col`, `--amount-col`, and `--title "My coffee"`) |
 
@@ -47,7 +48,7 @@ Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 
 2. **Inspect**: `detect.py PATH`. It names the apps found, the files it will read, the record counts and the date range. If nothing is recognized, it lists the files; check `references/apps.md` for the right download (a common mistake is Instagram or TikTok in HTML format instead of JSON).
 3. **Pick the period.** Default is the latest year in the data (the script skips a year that only has a few days). Ask only if the user's words don't say: "this year", "all time", "last summer".
 4. **Run** `wrapped.py` with the options above.
-5. **Report** in this shape, then give the HTML path and say the cards can be saved as images from it:
+5. **Report** in this shape, then give the HTML path and say the cards can be saved as images or turned into a story video from it:
 
 ```markdown
 **Your 2026 Netflix Wrapped** (Jan 1 to Dec 14, 2026)
@@ -60,7 +61,7 @@ Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 
 
 Notes: <every note the script printed, in plain words>
 
-Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image")
+Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "Make a story video" for a video to post)
 ```
 
 6. If a number looks wrong (for example a whole year missing, or an unexpectedly tiny count), run `detect.py` again and explain what the export covers before the user shares anything.
@@ -82,6 +83,7 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image")
 - **Snapchat** keeps only about a month of snap history; chat history goes back further.
 - **Facebook Messenger**: most chats are end-to-end encrypted now and come from Messenger's separate "Download secure storage data", not the Facebook download. Give both.
 - **Bumble, Garmin and other apps** are not supported yet. If the download contains a CSV or JSON list with dates, `--app generic` still makes a recap; otherwise say it isn't supported.
+- **Story videos** are about 3 seconds per card (a 12-card recap is about 30 seconds, under Instagram's 60-second story limit). The page records in real time, so the tab must stay open. A browser that can only make WebM says so; then suggest Safari, a recent Chrome or `--video-dir`.
 - **Huge exports** (years of Spotify, big group chats): fine; hundreds of thousands of records take seconds.
 - **No code execution available?** Explain how to get the export and what the recap will show, and point to the repository; do not try to count records from a pasted sample.
 

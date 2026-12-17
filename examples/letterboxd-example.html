@@ -9,19 +9,36 @@ p.lead{opacity:.75;margin:0}
 .row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 20px;-webkit-overflow-scrolling:touch}
 .card{flex:0 0 auto;width:min(86vw,340px);scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
 .card svg{width:100%;height:auto;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:block}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;background:#2a2a33;color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#2a2a33;color:#fff;cursor:pointer;transition:background-color .15s ease}
 button:hover{background:#3a3a46}
+button:active{background:#4a4a58}
+button:focus-visible,.row:focus-visible{outline:2px solid #9ab4ff;outline-offset:2px}
+button.primary{background:#f2f2f2;color:#0b0b0f}
+button.primary:hover{background:#ffffff}
+.nav{display:flex;align-items:center;gap:10px;padding:0 20px}
+.nav button{width:44px;padding:0;font-size:20px;line-height:1}
+.nav span{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
+@media (hover:none){.nav button{display:none}}
+progress{width:min(100%,340px);height:8px;accent-color:#9ab4ff;display:block;margin:8px 0}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px;max-width:1100px}
 details{margin:6px 20px 24px;max-width:1060px;opacity:.85}
 details li{margin:4px 0}
 footer{padding:30px 20px 50px;opacity:.6;font-size:14px;max-width:1100px}
 a{color:#9ab4ff}
+.video{padding:4px 20px;max-width:1100px}
+.video .status{opacity:.85;font-size:15px;margin:6px 0}
+.video video{display:block;width:min(70vw,300px);border-radius:18px;margin:8px 0}
+.video p{opacity:.75;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.row{scroll-behavior:auto}*{transition:none!important}}
+.row{scroll-behavior:smooth;overscroll-behavior-x:contain}
 </style></head><body>
-<header><h1>Your Wrapped: Letterboxd</h1><p class='lead'>Made on your own computer from your own data download. Nothing was uploaded. Swipe through the cards, then save the ones you want to share.</p></header>
+<header><h1>Your Wrapped: Letterboxd</h1><p class='lead'>Made on your own computer from your own data download. Nothing was uploaded. Swipe through the cards, then make a story video or save the cards you want to share.</p></header>
 <h2>Letterboxd · 2026</h2>
-<div class='tools'><button onclick="saveAll('r-letterboxd')">Save all Letterboxd cards as images</button></div>
-<div class='row' id='r-letterboxd'>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='tools'><button class='primary' id='b-r-letterboxd' data-label='Letterboxd' onclick="makeVideo('r-letterboxd')">Make a story video</button><button onclick="saveAll('r-letterboxd')">Save all 8 cards as images</button></div><div class='video' id='v-r-letterboxd'><p class='status' role='status' aria-live='polite'></p></div>
+<div class='nav'><button aria-label='Previous card' onclick="step('r-letterboxd',-1)">‹</button><button aria-label='Next card' onclick="step('r-letterboxd',1)">›</button><span id='n-r-letterboxd'>1 of 8</span></div>
+<div class='row' id='r-letterboxd' tabindex='0' role='region' aria-label='Letterboxd cards' onscroll="count('r-letterboxd')">
+<div class='card' role='group' aria-label='Card 1 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-0" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-0" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-0)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-0)"/>
@@ -31,10 +48,10 @@ a{color:#9ab4ff}
 <rect x="60" y="140" width="0" height="8" rx="4" fill="#00e054"/>
 <text x="60" y="560" font-size="90" font-weight="700" fill="#ffffff" fill-opacity="0.8" text-anchor="start">Your</text><text x="60" y="764" font-size="150" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">2026</text>
 <text x="60" y="936" font-size="150" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Letterboxd</text>
-<text x="60" y="1109" font-size="150" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Wrapped</text><text x="60" y="1312" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">Jan 2, 2026 to Dec 15, 2026</text><text x="60" y="1700" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.6" text-anchor="start">Swipe →</text>
+<text x="60" y="1109" font-size="150" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Wrapped</text><text x="60" y="1312" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">Jan 2, 2026 to Dec 15, 2026</text><text data-swipe='1' x="60" y="1700" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.6" text-anchor="start">Swipe →</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-00-cover' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 2 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-1" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-1" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-1)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-1)"/>
@@ -45,7 +62,7 @@ a{color:#9ab4ff}
 <text x="60" y="420" font-size="64" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Films logged</text><text x="60" y="760" font-size="230" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">75</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">13 rewatches</text><text x="1000" y="1690" font-size="220" text-anchor="end">🎬</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-01-films-logged' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 3 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-2" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-2" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-2)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-2)"/>
@@ -56,7 +73,7 @@ a{color:#9ab4ff}
 <text x="60" y="420" font-size="64" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Average rating</text><text x="60" y="760" font-size="230" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">3.6 ★</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">over 65 rated films</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-02-average-rating' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 4 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-3" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-3" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-3)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-3)"/>
@@ -67,7 +84,7 @@ a{color:#9ab4ff}
 <text x="60" y="330" font-size="76" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Highest rated</text><text x="60" y="584" font-size="96" font-weight="900" fill="#00e054">1</text><text x="170" y="540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Northbound (2024)</text><text x="170" y="598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 ★</text><text x="60" y="834" font-size="96" font-weight="900" fill="#00e054">2</text><text x="170" y="790" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Last Ferry Home (1956)</text><text x="170" y="848" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 ★</text><text x="60" y="1084" font-size="96" font-weight="900" fill="#00e054">3</text><text x="170" y="1040" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Tidewater (2011)</text><text x="170" y="1098" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 ★</text><text x="60" y="1334" font-size="96" font-weight="900" fill="#00e054">4</text><text x="170" y="1290" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Copper Sky (2026)</text><text x="170" y="1348" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 ★</text><text x="60" y="1584" font-size="96" font-weight="900" fill="#00e054">5</text><text x="170" y="1540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Signal Fire (2019)</text><text x="170" y="1598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 ★</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-03-highest-rated' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 5 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-4" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-4" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-4)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-4)"/>
@@ -78,7 +95,7 @@ a{color:#9ab4ff}
 <text x="60" y="330" font-size="76" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Decades</text><text x="60" y="584" font-size="96" font-weight="900" fill="#00e054">1</text><text x="170" y="540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">2020s</text><text x="170" y="598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">26 films</text><rect x="170" y="620" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="620" width="295" height="10" rx="5" fill="#00e054"/><text x="60" y="834" font-size="96" font-weight="900" fill="#00e054">2</text><text x="170" y="790" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">2010s</text><text x="170" y="848" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">21 films</text><rect x="170" y="870" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="870" width="238" height="10" rx="5" fill="#00e054"/><text x="60" y="1084" font-size="96" font-weight="900" fill="#00e054">3</text><text x="170" y="1040" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">2000s</text><text x="170" y="1098" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">8 films</text><rect x="170" y="1120" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1120" width="91" height="10" rx="5" fill="#00e054"/><text x="60" y="1334" font-size="96" font-weight="900" fill="#00e054">4</text><text x="170" y="1290" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">1970s</text><text x="170" y="1348" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">7 films</text><rect x="170" y="1370" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1370" width="79" height="10" rx="5" fill="#00e054"/><text x="60" y="1584" font-size="96" font-weight="900" fill="#00e054">5</text><text x="170" y="1540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">1950s</text><text x="170" y="1598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">7 films</text><rect x="170" y="1620" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1620" width="79" height="10" rx="5" fill="#00e054"/>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-04-decades' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 6 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-5" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-5" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-5)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-5)"/>
@@ -89,7 +106,7 @@ a{color:#9ab4ff}
 <text x="60" y="330" font-size="76" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Which days you watch</text><rect x="76.5" y="912.5" width="104.2" height="587.5" rx="10" fill="#00e054" fill-opacity="0.76"/><text x="128.6" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Mon</text><text x="128.6" y="896.5" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">10</text><rect x="213.6" y="1030.0" width="104.2" height="470.0" rx="10" fill="#00e054" fill-opacity="0.68"/><text x="265.7" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Tue</text><text x="265.7" y="1014.0" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">8</text><rect x="350.7" y="971.2" width="104.2" height="528.8" rx="10" fill="#00e054" fill-opacity="0.72"/><text x="402.9" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Wed</text><text x="402.9" y="955.2" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">9</text><rect x="487.9" y="912.5" width="104.2" height="587.5" rx="10" fill="#00e054" fill-opacity="0.76"/><text x="540.0" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Thu</text><text x="540.0" y="896.5" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">10</text><rect x="625.0" y="853.8" width="104.2" height="646.2" rx="10" fill="#00e054" fill-opacity="0.80"/><text x="677.1" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Fri</text><text x="677.1" y="837.8" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">11</text><rect x="762.2" y="853.8" width="104.2" height="646.2" rx="10" fill="#00e054" fill-opacity="0.80"/><text x="814.3" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Sat</text><text x="814.3" y="837.8" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">11</text><rect x="899.3" y="560.0" width="104.2" height="940.0" rx="10" fill="#00e054" fill-opacity="1.00"/><text x="951.4" y="1556" font-size="38" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Sun</text><text x="951.4" y="544.0" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">16</text><text x="60" y="1700" font-size="54" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">Top: Sun (16)</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-05-which-days-you-watch' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 7 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-6" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-6" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-6)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-6)"/>
@@ -100,7 +117,7 @@ a{color:#9ab4ff}
 <text x="60" y="330" font-size="76" font-weight="800" fill="#00e054" fill-opacity="1" text-anchor="start">Films by month</text><rect x="69.6" y="664.4" width="60.8" height="835.6" rx="10" fill="#00e054" fill-opacity="0.93"/><text x="100.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Jan</text><text x="100.0" y="648.4" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">8</text><rect x="149.6" y="977.8" width="60.8" height="522.2" rx="10" fill="#00e054" fill-opacity="0.71"/><text x="180.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Feb</text><text x="180.0" y="961.8" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">5</text><rect x="229.6" y="873.3" width="60.8" height="626.7" rx="10" fill="#00e054" fill-opacity="0.78"/><text x="260.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Mar</text><text x="260.0" y="857.3" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">6</text><rect x="309.6" y="977.8" width="60.8" height="522.2" rx="10" fill="#00e054" fill-opacity="0.71"/><text x="340.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Apr</text><text x="340.0" y="961.8" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">5</text><rect x="389.6" y="664.4" width="60.8" height="835.6" rx="10" fill="#00e054" fill-opacity="0.93"/><text x="420.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">May</text><text x="420.0" y="648.4" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">8</text><rect x="469.6" y="1082.2" width="60.8" height="417.8" rx="10" fill="#00e054" fill-opacity="0.64"/><text x="500.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Jun</text><text x="500.0" y="1066.2" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">4</text><rect x="549.6" y="768.9" width="60.8" height="731.1" rx="10" fill="#00e054" fill-opacity="0.86"/><text x="580.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Jul</text><text x="580.0" y="752.9" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">7</text><rect x="629.6" y="1082.2" width="60.8" height="417.8" rx="10" fill="#00e054" fill-opacity="0.64"/><text x="660.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Aug</text><text x="660.0" y="1066.2" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">4</text><rect x="709.6" y="873.3" width="60.8" height="626.7" rx="10" fill="#00e054" fill-opacity="0.78"/><text x="740.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Sep</text><text x="740.0" y="857.3" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">6</text><rect x="789.6" y="768.9" width="60.8" height="731.1" rx="10" fill="#00e054" fill-opacity="0.86"/><text x="820.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Oct</text><text x="820.0" y="752.9" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">7</text><rect x="869.6" y="560.0" width="60.8" height="940.0" rx="10" fill="#00e054" fill-opacity="1.00"/><text x="900.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Nov</text><text x="900.0" y="544.0" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">9</text><rect x="949.6" y="873.3" width="60.8" height="626.7" rx="10" fill="#00e054" fill-opacity="0.78"/><text x="980.0" y="1556" font-size="30" font-weight="700" fill="#ffffff" fill-opacity="0.75" text-anchor="middle">Dec</text><text x="980.0" y="857.3" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">6</text><text x="60" y="1700" font-size="54" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">Top: Nov (9)</text>
 <text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
 </svg><button data-name='letterboxd-06-films-by-month' onclick='saveOne(this)'>Save image</button></div>
-<div class='card'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<div class='card' role='group' aria-label='Card 8 of 8'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
 <defs><radialGradient id="gletterboxd-2026-7" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#00e054" stop-opacity="0.55"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient>
 <radialGradient id="hletterboxd-2026-7" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#00e054" stop-opacity="0.30"/><stop offset="1" stop-color="#00e054" stop-opacity="0"/></radialGradient></defs>
 <rect width="1080" height="1920" fill="#14181c"/><rect width="1080" height="1920" fill="url(#gletterboxd-2026-7)"/><rect width="1080" height="1920" fill="url(#hletterboxd-2026-7)"/>
@@ -115,6 +132,106 @@ a{color:#9ab4ff}
 <details><summary>About these numbers</summary><ul><li>Data runs through 2026-12-15.</li></ul></details>
 <footer>Made with the free wrapped-anything skill by Lorch Labs · <a href='https://lorchlabs.com'>lorchlabs.com</a>. Not affiliated with any of the apps shown.</footer>
 <script>
+function cardWidth(row){ var c = row.querySelector('.card'); return c ? c.getBoundingClientRect().width + 16 : 300; }
+function step(id, d){ var r = document.getElementById(id); r.scrollBy({left: d * cardWidth(r)}); }
+function count(id){
+  var r = document.getElementById(id), n = r.querySelectorAll('.card').length;
+  var i = Math.min(n, Math.round(r.scrollLeft / cardWidth(r)) + 1);
+  document.getElementById('n-' + id).textContent = i + ' of ' + n;
+}
+document.addEventListener('keydown', function(e){
+  var r = document.activeElement;
+  if (r && r.classList && r.classList.contains('row') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    e.preventDefault(); step(r.id, e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+function loadCard(svg){
+  return new Promise(function(resolve){
+    var copy = svg.cloneNode(true);
+    var hint = copy.querySelector('[data-swipe]'); if (hint) hint.remove();  // a video doesn't swipe
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ resolve(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  });
+}
+function pickType(){
+  var types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  if (!window.MediaRecorder) return null;
+  for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+  return null;
+}
+function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
+function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+// Story video: each card zooms in slowly and the next one slides up over it (a cross-fade when the
+// system asks for reduced motion). Recorded live from a canvas, so it takes as long as the video.
+function makeVideo(id){
+  var box = document.getElementById('v-' + id), btn = document.getElementById('b-' + id), label = btn.dataset.label;
+  var status = box.querySelector('.status');
+  var type = pickType();
+  var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  Array.prototype.slice.call(box.children).forEach(function(k){ if (k !== status) k.remove(); });
+  if (!type || !c.captureStream) { status.textContent = 'This browser can\'t record video. Try Chrome, Edge or Safari, or save the cards as images.'; return; }
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.disabled = true; btn.textContent = 'Making your video…';
+  var bar = el('progress'); bar.max = 100; bar.value = 0; box.appendChild(bar);
+  var stop = el('button', 'Cancel'); box.appendChild(stop);
+  var cancelled = false;
+  var svgs = document.querySelectorAll('#' + id + ' .card svg');
+  Promise.all(Array.prototype.map.call(svgs, loadCard)).then(function(imgs){
+    imgs = imgs.filter(Boolean);
+    var per = 3.0, fade = 0.45, total = imgs.length * per - (imgs.length - 1) * fade;
+    var g = c.getContext('2d');
+    var chunks = [], rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 8000000});
+    stop.onclick = function(){ cancelled = true; rec.stop(); };
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){
+      bar.remove(); stop.remove();
+      btn.disabled = false; btn.textContent = 'Make a story video';
+      if (cancelled) { status.textContent = 'Stopped. Nothing was saved.'; return; }
+      var mp4 = type.indexOf('mp4') >= 0, ext = mp4 ? 'mp4' : 'webm';
+      var blob = new Blob(chunks, {type: mp4 ? 'video/mp4' : 'video/webm'});
+      var name = id.replace(/^r-/, '') + '-story.' + ext, url = URL.createObjectURL(blob);
+      var mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      status.textContent = 'Your ' + label + ' video is ready: ' + Math.floor(total) + ' seconds, 1080x1920, the size for Instagram and TikTok stories.';
+      var v = el('video'); v.src = url; v.controls = true; v.playsInline = true; v.loop = true; v.muted = true;
+      v.setAttribute('aria-label', label + ' story video'); box.appendChild(v);
+      var save = el('button', mobile ? 'Share or save video' : 'Save video', 'primary'); box.appendChild(save);
+      save.onclick = function(){
+        var f = new File([blob], name, {type: blob.type});
+        if (navigator.canShare && mobile && navigator.canShare({files: [f]})) { navigator.share({files: [f]}).catch(function(){}); return; }
+        download({blob: blob, name: name});
+      };
+      if (!mp4) box.appendChild(el('p', 'This browser made a WebM video, which Instagram may not accept. Use Safari or a recent Chrome, or run wrapped.py with --video-dir for an MP4.', 'status'));
+      save.focus();
+    };
+    function draw(img, y, s, a){
+      g.globalAlpha = a; var w = 1080 * s, h = 1920 * s;
+      g.drawImage(img, (1080 - w) / 2, y + (1920 - h) / 2, w, h); g.globalAlpha = 1;
+    }
+    var t0 = null, shown = -1;
+    function frame(now){
+      if (cancelled) return;
+      if (t0 === null) t0 = now;
+      var t = (now - t0) / 1000;
+      g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+      var stepT = per - fade, i = Math.min(imgs.length - 1, Math.floor(t / stepT));
+      var local = t - i * stepT, zoom = calm ? 0 : 0.035;
+      if (i > 0 && local < fade) {
+        var k = ease(local / fade);
+        if (calm) { draw(imgs[i - 1], 0, 1, 1); draw(imgs[i], 0, 1, k); }
+        else { draw(imgs[i - 1], -k * 240, 1 + zoom, 1); draw(imgs[i], (1 - k) * 1920, 1 + zoom * local / per, 1); }
+      } else {
+        draw(imgs[i], 0, 1 + zoom * Math.min(local, per) / per, 1);
+      }
+      bar.value = Math.min(100, 100 * t / total);
+      if (i !== shown) { shown = i; status.textContent = 'Recording ' + label + ' video: card ' + (i + 1) + ' of ' + imgs.length + '. Keep this tab open.'; }
+      if (t < total) requestAnimationFrame(frame); else rec.stop();
+    }
+    rec.start(250);
+    requestAnimationFrame(frame);
+  });
+}
 function svgToPng(svg, name){
   return new Promise(function(resolve){
     var s = new XMLSerializer().serializeToString(svg);

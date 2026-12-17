@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Rendering for wrapped-anything: story cards as SVG (1080x1920), one self-contained HTML page,
-markdown, and optional PNGs through a local Chrome/Chromium/Edge if one is installed.
+"""Rendering for wrapped-anything: story cards as SVG (1080x1920), one self-contained HTML page (which can also
+record an animated story video in the browser), markdown, optional PNGs through a local Chrome/Chromium/Edge,
+and optional MP4/GIF story videos through ffmpeg if it is installed.
 
 Library used by wrapped.py; no command line of its own.
 """
@@ -128,7 +129,7 @@ def svg_cover(app, period, colors, headline, sub, total):
     body += _lines(lines, 60, 560 + 90 * 0.6 + size, size, acc)
     y = 560 + 90 * 0.6 + size + size * 1.15 * len(lines) + 30
     body += _lines(wrap(sub, 48, W - 120, 3), 60, y, 48, "FG", 600, opacity=0.8)
-    body += _lines(["Swipe →"], 60, H - 220, 44, "FG", 700, opacity=0.6)
+    body += _lines(["Swipe →"], 60, H - 220, 44, "FG", 700, opacity=0.6).replace("<text ", "<text data-swipe='1' ", 1)
     return _frame(app, period, colors, body, 0, total)
 
 
@@ -279,16 +280,132 @@ p.lead{opacity:.75;margin:0}
 .row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 20px;-webkit-overflow-scrolling:touch}
 .card{flex:0 0 auto;width:min(86vw,340px);scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
 .card svg{width:100%;height:auto;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:block}
-button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;background:#2a2a33;color:#fff;cursor:pointer}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#2a2a33;color:#fff;cursor:pointer;transition:background-color .15s ease}
 button:hover{background:#3a3a46}
+button:active{background:#4a4a58}
+button:focus-visible,.row:focus-visible{outline:2px solid #9ab4ff;outline-offset:2px}
+button.primary{background:#f2f2f2;color:#0b0b0f}
+button.primary:hover{background:#ffffff}
+.nav{display:flex;align-items:center;gap:10px;padding:0 20px}
+.nav button{width:44px;padding:0;font-size:20px;line-height:1}
+.nav span{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
+@media (hover:none){.nav button{display:none}}
+progress{width:min(100%,340px);height:8px;accent-color:#9ab4ff;display:block;margin:8px 0}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px;max-width:1100px}
 details{margin:6px 20px 24px;max-width:1060px;opacity:.85}
 details li{margin:4px 0}
 footer{padding:30px 20px 50px;opacity:.6;font-size:14px;max-width:1100px}
 a{color:#9ab4ff}
+.video{padding:4px 20px;max-width:1100px}
+.video .status{opacity:.85;font-size:15px;margin:6px 0}
+.video video{display:block;width:min(70vw,300px);border-radius:18px;margin:8px 0}
+.video p{opacity:.75;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.row{scroll-behavior:auto}*{transition:none!important}}
+.row{scroll-behavior:smooth;overscroll-behavior-x:contain}
 """
 
 PAGE_JS = r"""
+function cardWidth(row){ var c = row.querySelector('.card'); return c ? c.getBoundingClientRect().width + 16 : 300; }
+function step(id, d){ var r = document.getElementById(id); r.scrollBy({left: d * cardWidth(r)}); }
+function count(id){
+  var r = document.getElementById(id), n = r.querySelectorAll('.card').length;
+  var i = Math.min(n, Math.round(r.scrollLeft / cardWidth(r)) + 1);
+  document.getElementById('n-' + id).textContent = i + ' of ' + n;
+}
+document.addEventListener('keydown', function(e){
+  var r = document.activeElement;
+  if (r && r.classList && r.classList.contains('row') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    e.preventDefault(); step(r.id, e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+function loadCard(svg){
+  return new Promise(function(resolve){
+    var copy = svg.cloneNode(true);
+    var hint = copy.querySelector('[data-swipe]'); if (hint) hint.remove();  // a video doesn't swipe
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ resolve(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  });
+}
+function pickType(){
+  var types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  if (!window.MediaRecorder) return null;
+  for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+  return null;
+}
+function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
+function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+// Story video: each card zooms in slowly and the next one slides up over it (a cross-fade when the
+// system asks for reduced motion). Recorded live from a canvas, so it takes as long as the video.
+function makeVideo(id){
+  var box = document.getElementById('v-' + id), btn = document.getElementById('b-' + id), label = btn.dataset.label;
+  var status = box.querySelector('.status');
+  var type = pickType();
+  var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  Array.prototype.slice.call(box.children).forEach(function(k){ if (k !== status) k.remove(); });
+  if (!type || !c.captureStream) { status.textContent = 'This browser can\'t record video. Try Chrome, Edge or Safari, or save the cards as images.'; return; }
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.disabled = true; btn.textContent = 'Making your video…';
+  var bar = el('progress'); bar.max = 100; bar.value = 0; box.appendChild(bar);
+  var stop = el('button', 'Cancel'); box.appendChild(stop);
+  var cancelled = false;
+  var svgs = document.querySelectorAll('#' + id + ' .card svg');
+  Promise.all(Array.prototype.map.call(svgs, loadCard)).then(function(imgs){
+    imgs = imgs.filter(Boolean);
+    var per = 3.0, fade = 0.45, total = imgs.length * per - (imgs.length - 1) * fade;
+    var g = c.getContext('2d');
+    var chunks = [], rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 8000000});
+    stop.onclick = function(){ cancelled = true; rec.stop(); };
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){
+      bar.remove(); stop.remove();
+      btn.disabled = false; btn.textContent = 'Make a story video';
+      if (cancelled) { status.textContent = 'Stopped. Nothing was saved.'; return; }
+      var mp4 = type.indexOf('mp4') >= 0, ext = mp4 ? 'mp4' : 'webm';
+      var blob = new Blob(chunks, {type: mp4 ? 'video/mp4' : 'video/webm'});
+      var name = id.replace(/^r-/, '') + '-story.' + ext, url = URL.createObjectURL(blob);
+      var mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      status.textContent = 'Your ' + label + ' video is ready: ' + Math.floor(total) + ' seconds, 1080x1920, the size for Instagram and TikTok stories.';
+      var v = el('video'); v.src = url; v.controls = true; v.playsInline = true; v.loop = true; v.muted = true;
+      v.setAttribute('aria-label', label + ' story video'); box.appendChild(v);
+      var save = el('button', mobile ? 'Share or save video' : 'Save video', 'primary'); box.appendChild(save);
+      save.onclick = function(){
+        var f = new File([blob], name, {type: blob.type});
+        if (navigator.canShare && mobile && navigator.canShare({files: [f]})) { navigator.share({files: [f]}).catch(function(){}); return; }
+        download({blob: blob, name: name});
+      };
+      if (!mp4) box.appendChild(el('p', 'This browser made a WebM video, which Instagram may not accept. Use Safari or a recent Chrome, or run wrapped.py with --video-dir for an MP4.', 'status'));
+      save.focus();
+    };
+    function draw(img, y, s, a){
+      g.globalAlpha = a; var w = 1080 * s, h = 1920 * s;
+      g.drawImage(img, (1080 - w) / 2, y + (1920 - h) / 2, w, h); g.globalAlpha = 1;
+    }
+    var t0 = null, shown = -1;
+    function frame(now){
+      if (cancelled) return;
+      if (t0 === null) t0 = now;
+      var t = (now - t0) / 1000;
+      g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+      var stepT = per - fade, i = Math.min(imgs.length - 1, Math.floor(t / stepT));
+      var local = t - i * stepT, zoom = calm ? 0 : 0.035;
+      if (i > 0 && local < fade) {
+        var k = ease(local / fade);
+        if (calm) { draw(imgs[i - 1], 0, 1, 1); draw(imgs[i], 0, 1, k); }
+        else { draw(imgs[i - 1], -k * 240, 1 + zoom, 1); draw(imgs[i], (1 - k) * 1920, 1 + zoom * local / per, 1); }
+      } else {
+        draw(imgs[i], 0, 1 + zoom * Math.min(local, per) / per, 1);
+      }
+      bar.value = Math.min(100, 100 * t / total);
+      if (i !== shown) { shown = i; status.textContent = 'Recording ' + label + ' video: card ' + (i + 1) + ' of ' + imgs.length + '. Keep this tab open.'; }
+      if (t < total) requestAnimationFrame(frame); else rec.stop();
+    }
+    rec.start(250);
+    requestAnimationFrame(frame);
+  });
+}
 function svgToPng(svg, name){
   return new Promise(function(resolve){
     var s = new XMLSerializer().serializeToString(svg);
@@ -335,15 +452,22 @@ def html_page(recaps, title):
     parts = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
              f"<title>{esc(title)}</title><style>{PAGE_CSS}</style></head><body>",
              f"<header><h1>{esc(title)}</h1><p class='lead'>Made on your own computer from your own data download. "
-             f"Nothing was uploaded. Swipe through the cards, then save the ones you want to share.</p></header>"]
+             f"Nothing was uploaded. Swipe through the cards, then make a story video or save the cards you want to share.</p></header>"]
     for r in recaps:
         sid = "r-" + r["app"]
         parts.append(f"<h2>{esc(r['label'])} · {esc(r['period'])}</h2>")
-        parts.append(f"<div class='tools'><button onclick=\"saveAll('{sid}')\">Save all {esc(r['label'])} cards as images</button></div>")
-        parts.append(f"<div class='row' id='{sid}'>")
-        for name, svg in build_svgs(r):
+        svgs = build_svgs(r)
+        parts.append(f"<div class='tools'><button class='primary' id='b-{sid}' data-label='{esc(r['label'])}' onclick=\"makeVideo('{sid}')\">"
+                     f"Make a story video</button><button onclick=\"saveAll('{sid}')\">Save all {len(svgs)} cards as images</button></div>"
+                     f"<div class='video' id='v-{sid}'><p class='status' role='status' aria-live='polite'></p></div>")
+        parts.append(f"<div class='nav'><button aria-label='Previous card' onclick=\"step('{sid}',-1)\">‹</button>"
+                     f"<button aria-label='Next card' onclick=\"step('{sid}',1)\">›</button>"
+                     f"<span id='n-{sid}'>1 of {len(svgs)}</span></div>")
+        parts.append(f"<div class='row' id='{sid}' tabindex='0' role='region' aria-label='{esc(r['label'])} cards' onscroll=\"count('{sid}')\">")
+        for i, (name, svg) in enumerate(svgs, 1):
             fname = f"{r['app']}-{name}"
-            parts.append(f"<div class='card'>{svg}<button data-name='{esc(fname)}' onclick='saveOne(this)'>Save image</button></div>")
+            parts.append(f"<div class='card' role='group' aria-label='Card {i} of {len(svgs)}'>{svg}"
+                         f"<button data-name='{esc(fname)}' onclick='saveOne(this)'>Save image</button></div>")
         parts.append("</div>")
         if r.get("notes"):
             parts.append("<details><summary>About these numbers</summary><ul>" +
@@ -422,3 +546,66 @@ def svg_to_png(svg_path, png_path, browser):
         except (OSError, subprocess.TimeoutExpired):
             return False
     return os.path.exists(png_path) and os.path.getsize(png_path) > 0
+
+
+# --------------------------------------------------------------------------- optional story video through ffmpeg
+
+VIDEO_SECONDS = 3.0   # each card on screen
+VIDEO_FADE = 0.45     # slide between cards
+FPS = 30
+
+
+def find_ffmpeg():
+    for b in ("ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", r"C:\ffmpeg\bin\ffmpeg.exe"):
+        p = shutil.which(b) if not os.path.isabs(b) else (b if os.path.exists(b) else None)
+        if p:
+            return p
+    return None
+
+
+def video_filter(n, seconds=VIDEO_SECONDS, fade=VIDEO_FADE, fmt="mp4"):
+    """ffmpeg filter graph: every card zooms in slowly, and each one slides up over the one before."""
+    frames = int(round(seconds * FPS))
+    zoom = "1" if fmt == "gif" else f"1+0.035*on/{frames}"  # a still card keeps a GIF small
+    parts = []
+    for i in range(n):
+        # zoompan on a 2x image keeps the slow zoom smooth instead of stepping one pixel at a time
+        parts.append(f"[{i}:v]scale=2160:3840,setsar=1,zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
+                     f"y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps={FPS},format=yuv420p,settb=AVTB[c{i}]")
+    last = "c0"
+    for i in range(1, n):
+        off = i * (seconds - fade)
+        parts.append(f"[{last}][c{i}]xfade=transition=slideup:duration={fade}:offset={off:.3f}[x{i}]")
+        last = f"x{i}"
+    if fmt == "gif":
+        parts.append(f"[{last}]fps=10,scale=360:640:flags=lanczos,split[g1][g2];[g1]palettegen=max_colors=128:stats_mode=diff[pal];"
+                     f"[g2][pal]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle[out]")
+    else:
+        parts.append(f"[{last}]format=yuv420p[out]")
+    return ";".join(parts)
+
+
+def video_length(n, seconds=VIDEO_SECONDS, fade=VIDEO_FADE):
+    return n * seconds - (n - 1) * fade if n else 0
+
+
+def make_video(pngs, out, ffmpeg, fmt="mp4", seconds=VIDEO_SECONDS):
+    """Cards (1080x1920 PNGs, in order) -> one story video. Returns True when the file was written."""
+    if not pngs:
+        return False
+    cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error"]
+    for p in pngs:
+        cmd += ["-i", p]
+    cmd += ["-filter_complex", video_filter(len(pngs), seconds, fmt=fmt), "-map", "[out]"]
+    if fmt == "gif":
+        cmd += ["-loop", "0", out]
+    else:
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS),
+                "-movflags", "+faststart", out]
+    if os.path.exists(out):
+        os.remove(out)
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=600, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return os.path.exists(out) and os.path.getsize(out) > 0

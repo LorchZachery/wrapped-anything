@@ -18,6 +18,7 @@ import datetime as dt
 import os
 import re
 import shutil
+import tempfile
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -47,6 +48,10 @@ def build_args(argv=None):
     ap.add_argument("--no-html", action="store_true", help="Don't write the HTML page")
     ap.add_argument("--svg-dir", help="Also write every card as an SVG file into this folder")
     ap.add_argument("--png-dir", help="Also write every card as a 1080x1920 PNG (needs Chrome, Chromium or Edge installed)")
+    ap.add_argument("--video-dir", help="Also write one 9:16 story video per app into this folder (needs ffmpeg and Chrome, "
+                    "Chromium or Edge; without them, use 'Make a video' on the HTML page)")
+    ap.add_argument("--video-format", choices=["mp4", "gif"], default="mp4", help="Story video format (default mp4)")
+    ap.add_argument("--seconds-per-card", type=float, default=render.VIDEO_SECONDS, help="Story video: seconds each card stays on screen (1.5-8, default 3)")
     ap.add_argument("--hide-names", action="store_true", help="Replace people's and chats' names with 'Person 1', 'Chat 1'...")
     ap.add_argument("--me", help="Your name as it appears in WhatsApp or Instagram chats (to split sent and received)")
     ap.add_argument("--profile", help="Netflix: only this profile")
@@ -299,12 +304,19 @@ def main(argv=None):
         with open(out, "w", encoding="utf-8") as f:
             f.write(render.html_page(recaps, title))
         outputs["html"] = os.path.abspath(out)
+    tmp_png = None
+    made_pngs = []
+    if args.video_dir and not args.png_dir:
+        tmp_png = tempfile.mkdtemp(prefix="wrapped-cards-")
+        args.png_dir = tmp_png
     if args.svg_dir or args.png_dir:
         sdir = args.svg_dir or os.path.join(args.png_dir, "svg")
         os.makedirs(sdir, exist_ok=True)
         paths = []
         for r in recaps:
             for name, svg in render.build_svgs(r):
+                if tmp_png:  # cards made only for the video: a video doesn't swipe
+                    svg = re.sub(r"<text data-swipe='1'.*?</text>", "", svg, flags=re.S)
                 p = os.path.join(sdir, f"{r['app']}-{name}.svg")
                 with open(p, "w", encoding="utf-8") as f:
                     f.write(svg)
@@ -324,12 +336,39 @@ def main(argv=None):
                     png = os.path.join(args.png_dir, os.path.basename(p)[:-4] + ".png")
                     if render.svg_to_png(p, png, browser):
                         made += 1
-                outputs["png_dir"] = os.path.abspath(args.png_dir)
-                outputs["png_count"] = made
+                        made_pngs.append(png)
+                if not tmp_png:
+                    outputs["png_dir"] = os.path.abspath(args.png_dir)
+                    outputs["png_count"] = made
                 if made < len(paths):
                     errors.append(f"Only {made} of {len(paths)} PNGs were made; the rest are SVG files in {sdir}.")
                 elif not args.svg_dir:
                     shutil.rmtree(sdir, ignore_errors=True)  # only kept as a fallback when PNGs fail
+    if args.video_dir:
+        ffmpeg = render.find_ffmpeg()
+        if not ffmpeg:
+            errors.append("ffmpeg isn't installed, so no video file was made. Open the HTML page and use 'Make a video' "
+                          "instead, or install ffmpeg (Mac: brew install ffmpeg).")
+        elif not made_pngs:
+            pass  # the PNG step already said why there are no cards
+        else:
+            os.makedirs(args.video_dir, exist_ok=True)
+            secs = min(8.0, max(1.5, args.seconds_per_card))
+            vids, lengths = [], []
+            for r in recaps:
+                pngs = sorted(p for p in made_pngs if os.path.basename(p).startswith(r["app"] + "-"))
+                period = re.sub(r"[^A-Za-z0-9]+", "-", r["period"]).strip("-").lower()
+                out = os.path.join(args.video_dir, f"{r['app']}-{period}-story.{args.video_format}")
+                if render.make_video(pngs, out, ffmpeg, args.video_format, secs):
+                    vids.append(os.path.abspath(out))
+                    lengths.append(round(render.video_length(len(pngs), secs), 1))
+                else:
+                    errors.append(f"ffmpeg couldn't make the {r['label']} video; use 'Make a video' on the HTML page instead.")
+            if vids:
+                outputs["videos"] = vids
+                outputs["video_seconds"] = lengths
+    if tmp_png:
+        shutil.rmtree(tmp_png, ignore_errors=True)
     if args.json:
         print(dumps({"version": VERSION, "outputs": outputs, "warnings": errors, "recaps": recaps}))
     else:
@@ -340,6 +379,8 @@ def main(argv=None):
             print(f"SVG cards: {outputs['svg_dir']} ({R.plural(outputs['svg_count'], 'file')})")
         if outputs.get("png_dir"):
             print(f"PNG cards: {outputs['png_dir']} ({R.plural(outputs['png_count'], 'file')})")
+        for v in outputs.get("videos") or []:
+            print(f"Story video: {v}")
         for e in errors:
             print(f"Warning: {e}")
     return 0
