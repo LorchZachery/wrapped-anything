@@ -23,7 +23,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 UTC = dt.timezone.utc
 MAX_NESTED_ZIP_BYTES = 4 * 1024 ** 3
 
