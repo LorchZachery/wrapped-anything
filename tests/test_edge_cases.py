@@ -257,7 +257,7 @@ class Output(unittest.TestCase):
     def test_help_and_version(self):
         for s in ("wrapped.py", "detect.py"):
             self.assertIn("usage", run(s, "--help").stdout)
-            self.assertIn("1.0.0", run(s, "--version").stdout)
+            self.assertIn("1.1.0", run(s, "--version").stdout)
 
 
 class Scale(unittest.TestCase):
@@ -318,7 +318,7 @@ class ReviewFixes(unittest.TestCase):
         self.assertNotIn("Latest movies", c)
 
     def test_all_time_month_bars_say_combined(self):
-        r = run_json(zip_of(F.goodreads()), "--all-time")["recaps"][0]
+        r = run_json(zip_of(F.hinge()), "--all-time")["recaps"][0]
         months = [c for c in r["cards"] if c["type"] == "bars" and len(c["labels"]) == 12]
         self.assertTrue(months)
         self.assertTrue(all("All years" in c["note"] for c in months))

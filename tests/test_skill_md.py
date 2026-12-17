@@ -9,7 +9,7 @@ SKILL_DIR = os.path.join(ROOT, "skills", "wrapped-anything")
 SKILL = os.path.join(SKILL_DIR, "SKILL.md")
 FOOTER = ("<sub>Made by Lorch Labs LLC · [lorchlabs.com](https://lorchlabs.com) · "
           "[admin@lorchlabs.com](mailto:admin@lorchlabs.com)</sub>")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def front():

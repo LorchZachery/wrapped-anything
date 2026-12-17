@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Make a Wrapped-style recap from an app's data download: Netflix, YouTube, YouTube Music, Spotify, Strava,
-Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord, or any CSV/JSON with dates.
+"""Make a Wrapped-style recap from an app's data download: Netflix, YouTube, YouTube Music, Spotify, Apple Music,
+Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook/Messenger, TikTok, Snapchat, X,
+Reddit, WhatsApp, Telegram, Discord, Amazon, Uber, or any CSV/JSON with dates.
 
 Writes a self-contained HTML page of story cards (each can be saved as a 1080x1920 image), prints a
 markdown summary (or JSON with --json), and can also write SVG or PNG cards. Runs offline, standard
@@ -50,7 +51,7 @@ def build_args(argv=None):
     ap.add_argument("--me", help="Your name as it appears in WhatsApp or Instagram chats (to split sent and received)")
     ap.add_argument("--profile", help="Netflix: only this profile")
     ap.add_argument("--date-order", choices=["mdy", "dmy"], help="How to read dates like 03/04/24 when the file can't tell")
-    ap.add_argument("--units", choices=["km", "mi"], default="km", help="Distance units for Strava (default km)")
+    ap.add_argument("--units", choices=["km", "mi"], help="Distance units (default: km for Strava, miles for Uber, what your Health app uses)")
     ap.add_argument("--date-col", help="generic: the date column")
     ap.add_argument("--title-col", help="generic: the name column (what the thing is)")
     ap.add_argument("--group-col", help="generic: the grouping column (artist, category, type...)")
@@ -60,7 +61,11 @@ def build_args(argv=None):
     ap.add_argument("--no-credit", action="store_true", help="Leave the small 'made with wrapped-anything' line off the cards and page")
     ap.add_argument("--json", action="store_true", help="Print JSON instead of markdown")
     ap.add_argument("--version", action="version", version=f"wrapped-anything {VERSION}")
-    a = ap.parse_args(argv)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    for i in range(len(argv) - 1):  # '--tz -07:00' would read as a new option; join it
+        if argv[i] == "--tz" and re.fullmatch(r"[+-]\d{1,2}(:?\d{2})?", argv[i + 1]):
+            argv[i:i + 2] = [f"--tz={argv[i + 1]}", ""]
+    a = ap.parse_args([x for x in argv if x != ""])
     if a.end and not a.start:
         ap.error("--to needs --from")
     return a
@@ -124,7 +129,9 @@ def anonymize(adapter, events, me):
             continue
         if adapter.ID in ("hinge", "tinder"):
             continue  # already anonymous ids
-        prefix = "Chat" if adapter.ID in ("whatsapp", "instagram") and e["kind"] not in ("like", "comment", "follow") else "Account"
+        chat_apps = ("whatsapp", "instagram", "facebook", "telegram", "snapchat")
+        prefix = "Chat" if (adapter.ID in chat_apps and e["kind"] not in ("like", "comment", "follow")) or \
+            e["kind"].startswith("dm") else "Account"
         e["group"] = alias(e["group"], prefix)
         if "sender" in e["extra"]:
             e["extra"]["sender"] = alias(e["extra"]["sender"], "Person")
@@ -189,6 +196,9 @@ def make_recap(adapter, src, files, args, tz, ctx):
     notes = list(src.notes) + list(parsed.get("notes") or [])
     if any(not e.get("date_only") for e in events):
         notes.append(tz_note)
+        if auto and not offsets and (events[0]["at"].utcoffset() or dt.timedelta(0)) == dt.timedelta(0):
+            notes.append("This computer is set to UTC (common on cloud machines). If you live elsewhere, run again with "
+                         "--tz and your zone (for example --tz America/Denver): hours, days and streaks all shift.")
     first, last = events[0]["at"].date(), events[-1]["at"].date()
     if not sel:
         years = sorted({e["at"].year for e in events})
@@ -205,7 +215,7 @@ def make_recap(adapter, src, files, args, tz, ctx):
     cards = adapter.cards(sel, ctx2, parsed)
     if all_time:
         for c in cards:
-            if c.get("type") == "bars" and list(c.get("labels") or []) == list(R.MONTHS):
+            if c.get("type") == "bars" and list(c.get("labels") or []) == list(R.MONTHS) and s0.year != s1.year:
                 c["note"] = "; ".join(x for x in ("All years added together", c.get("note")) if x)
     if all_time and sel:
         cards.insert(1, R.big("Since", R.day_text(s0), f"{R.plural((s1 - s0).days + 1, 'day')} of history"))

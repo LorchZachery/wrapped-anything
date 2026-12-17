@@ -34,6 +34,44 @@ def hours_text(seconds):
     return f"{m:,.0f} minutes" if m >= 1 else f"{seconds:,.0f} seconds"
 
 
+_SYM = {"USD": "$", "EUR": "€", "GBP": "£", "CAD": "CA$", "AUD": "A$", "JPY": "¥", "INR": "₹", "NZD": "NZ$",
+        "MXN": "MX$", "BRL": "R$"}
+
+
+def money(v, cur="USD"):
+    """'$1,234' (whole units from 1,000 up) or '$12.50'; unknown currencies get the code after the number."""
+    cur = (cur or "").upper()
+    body = f"{v:,.0f}" if abs(v) >= 1000 or cur == "JPY" else f"{v:,.2f}"
+    sym = _SYM.get(cur)
+    if sym:
+        return ("-" if v < 0 else "") + sym + body.lstrip("-")
+    return f"{body} {cur}".strip()
+
+
+def main_currency(ev, key="currency"):
+    """(currency, events in it, other currencies) by number of events."""
+    import collections as _c
+    c = _c.Counter(e["extra"].get(key) or "" for e in ev)
+    if not c:
+        return "", [], []
+    cur = c.most_common(1)[0][0]
+    return cur, [e for e in ev if (e["extra"].get(key) or "") == cur], [k for k in c if k != cur and k]
+
+
+def short_title(s, limit=48):
+    """Long product names ('Brand Widget, 2 Pack, Stainless Steel, for Kitchen ...') cut at a comma,
+    dash or word boundary."""
+    s = (s or "").strip()
+    if len(s) <= limit:
+        return s
+    for sep in (", ", " - ", " | ", " (", " – "):
+        i = s.find(sep)
+        if 12 <= i <= limit:
+            return s[:i]
+    cut = s[:limit].rsplit(" ", 1)[0]
+    return cut.rstrip(",;:-–") + "…"
+
+
 def plural(k, word, words=None):
     return f"{n(k)} {word if k == 1 else (words or word + 's')}"
 

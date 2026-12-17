@@ -444,10 +444,324 @@ def generic_csv(r=None):
     return {"coffee-log.csv": csv_text(["Date", "Drink", "Cafe", "Price"], rows)}
 
 
+PRODUCTS = [("Oat Milk Barista Edition, 32 fl oz (Pack of 6)", 21.48), ("USB-C Charging Cable 6ft, Braided, 2 Pack", 11.99),
+            ("Paper Towels, Select-A-Size, 12 Double Rolls", 28.99), ("Wireless Earbuds with Charging Case, Bluetooth 5.3", 39.99),
+            ("Dog Treats, Chicken Jerky, 24 oz", 18.47), ("Stainless Steel Water Bottle 32 oz - Insulated, Leak Proof", 24.95),
+            ("Sourdough Starter Kit with Jar and Thermometer", 32.00), ("Ergonomic Office Chair with Lumbar Support, Mesh Back", 189.99),
+            ("AA Batteries, 48 Count", 17.99), ("Coffee Beans Whole Bean Medium Roast, 2 lb Bag", 15.49)]
+
+
+def amazon(r=None):
+    r = r or rng(20)
+    head = ["Website", "Order ID", "Order Date", "Purchase Order Number", "Currency", "Unit Price", "Unit Price Tax",
+            "Shipping Charge", "Total Discounts", "Total Owed", "Shipment Item Subtotal", "Shipment Item Subtotal Tax", "ASIN",
+            "Product Condition", "Quantity", "Payment Instrument Type", "Order Status", "Shipment Status", "Ship Date",
+            "Shipping Option", "Shipping Address", "Billing Address", "Carrier Name & Tracking Number", "Product Name",
+            "Gift Message", "Gift Sender Name", "Gift Recipient Contact Details", "Item Serial Number"]
+    rows = []
+    for d in days_of(YEAR, r, 0.18, dt.date(YEAR - 1, 10, 1)):
+        oid = f"11{r.randrange(10)}-{r.randrange(10**7):07d}-{r.randrange(10**7):07d}"
+        t = evening_time(r, d, 20, 4)
+        for _ in range(r.choice([1, 1, 1, 2, 3])):
+            name, price = weighted(r, PRODUCTS, 0.8)
+            q = r.choice([1, 1, 1, 2])
+            tax = round(price * q * 0.07, 2)
+            status = "Closed" if r.random() > 0.04 else "Cancelled"
+            rows.append(["Amazon.com", oid, t.strftime("%Y-%m-%dT%H:%M:%SZ") if r.random() < 0.5 else t.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                         "Not Applicable", "USD", f"{price:.2f}", f"{price * 0.07:.2f}", "0", "0", f"{price * q + tax:.2f}",
+                         f"{price * q:.2f}", f"{tax:.2f}", "B0" + str(r.randrange(10**8)), "New", str(q), "Visa - 1234", status,
+                         "Shipped" if status == "Closed" else "Not Available", t.strftime("%Y-%m-%dT%H:%M:%SZ"), "standard",
+                         "Alex Doe 1 Main St Springfield", "Alex Doe 1 Main St Springfield", "AMZN_US(TBA000000)", name,
+                         "Not Available", "Not Available", "Not Available", "Not Available"])
+    rows.append(["Amazon.com", "112-0000000-0000001", f"{YEAR}-05-05T10:00:00Z", "", "USD", "Not Available", "", "", "",
+                 "Not Available", "", "", "B0X", "New", "1", "", "Closed", "Shipped", "", "", "", "", "", "Gift Card Reload", "", "", "", ""])
+    return {"Your Orders/Retail.OrderHistory.1/Retail.OrderHistory.1.csv": csv_text(head, rows)}
+
+
+def uber(r=None):
+    r = r or rng(21)
+    head = ["City", "Product Type", "Trip or Order Status", "Request Time", "Begin Trip Time", "Begin Trip Lat", "Begin Trip Lng",
+            "Begin Trip Address", "Dropoff Time", "Dropoff Lat", "Dropoff Lng", "Dropoff Address", "Distance (miles)",
+            "Fare Amount", "Fare Currency"]
+    rows = []
+    fmt = lambda t: t.strftime("%Y-%m-%d %H:%M:%S +0000 UTC")
+    for d in days_of(YEAR, r, 0.12):
+        t = evening_time(r, d, 23, 4)
+        city = weighted(r, ["Denver", "Chicago", "Austin"], 2)
+        prod = weighted(r, ["UberX", "Comfort", "UberXL", "UberEATS Marketplace"], 1.5)
+        status = "COMPLETED" if r.random() > 0.08 else r.choice(["CANCELED", "DRIVER_CANCELED"])
+        miles = round(r.uniform(1, 14), 2)
+        dur = dt.timedelta(minutes=miles * 2.5 + r.randint(2, 9))
+        rows.append([city, prod, status, fmt(t - dt.timedelta(minutes=4)), fmt(t), "39.7", "-104.9", "100 Main St, Denver, CO",
+                     fmt(t + dur), "39.8", "-104.8", "200 Elm St, Denver, CO", f"{miles:.2f}", f"{miles * 2.1 + 5:.2f}", "USD"])
+    return {"Uber Data/Rider/trips_data.csv": csv_text(head, rows)}
+
+
+SUBS = ["AskCooking", "denverbroncos", "personalfinance", "boardgames", "houseplants", "hiking"]
+
+
+def reddit(r=None):
+    r = r or rng(22)
+    com, posts = [], []
+    for d in days_of(YEAR, r, 0.5):
+        for _ in range(r.randint(1, 5)):
+            t = evening_time(r, d, 21, 3)
+            body = r.choice(["[deleted]"] + ["I tried this last week and it worked great, thanks for posting."] * 30)
+            com.append([f"k{r.randrange(10**6)}", "https://www.reddit.com/r/x/comments/a/b/c/", t.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                        "203.0.113.5", weighted(r, SUBS), "0", "https://www.reddit.com/r/x/comments/a/", "t1_x", body, ""])
+        if r.random() < 0.08:
+            t = evening_time(r, d, 19, 2)
+            posts.append([f"p{r.randrange(10**6)}", "https://www.reddit.com/r/x/comments/p/", t.strftime("%Y-%m-%d %H:%M:%S UTC"),
+                          "203.0.113.5", weighted(r, SUBS), "0", "My first sourdough loaf", "https://i.redd.it/x.jpg", ""])
+    votes = [[f"t3_{i}", "https://www.reddit.com/r/x/", r.choice(["up"] * 9 + ["down"])] for i in range(400)]
+    return {"export_alexdoe_20261216/comments.csv": csv_text(["id", "permalink", "date", "ip", "subreddit", "gildings", "link", "parent", "body", "media"], com),
+            "export_alexdoe_20261216/posts.csv": csv_text(["id", "permalink", "date", "ip", "subreddit", "gildings", "title", "url", "body"], posts),
+            "export_alexdoe_20261216/post_votes.csv": csv_text(["id", "permalink", "direction"], votes),
+            "export_alexdoe_20261216/subscribed_subreddits.csv": csv_text(["subreddit"], [[s] for s in SUBS])}
+
+
+def x(r=None):
+    r = r or rng(23)
+    tweets = []
+    for d in days_of(YEAR, r, 0.45):
+        for _ in range(r.randint(1, 4)):
+            t = evening_time(r, d, 13, 4)
+            kind = r.random()
+            tw = {"id_str": str(r.randrange(10**18)), "created_at": t.strftime("%a %b %d %H:%M:%S +0000 %Y"),
+                  "favorite_count": str(int(r.paretovariate(1.2)) - 1), "retweet_count": str(int(r.paretovariate(2)) - 1),
+                  "full_text": "Hot take: the best bagel is everything bagel #breakfast",
+                  "entities": {"hashtags": [{"text": r.choice(["breakfast", "Denver", "gamedev"])}] if r.random() < 0.3 else [],
+                               "user_mentions": []}}
+            if kind < 0.35:
+                who = weighted(r, ["pixelpat", "morgan_codes", "rivercity_news"])
+                tw["in_reply_to_status_id_str"] = "1"
+                tw["in_reply_to_screen_name"] = who
+                tw["full_text"] = f"@{who} totally agree"
+            elif kind < 0.5:
+                tw["full_text"] = "RT @rivercity_news: Road closures this weekend"
+                tw["favorite_count"] = "0"
+            tweets.append({"tweet": tw})
+    dms = [{"dmConversation": {"conversationId": "100-200", "messages": [
+        {"messageCreate": {"senderId": r.choice(["100", "200"]), "recipientId": "x", "text": "see you there",
+                           "createdAt": evening_time(r, d, 20, 2).strftime("%Y-%m-%dT%H:%M:%S.000Z")}}
+        for d in days_of(YEAR, r, 0.2)]}}]
+    likes = [{"like": {"tweetId": str(i), "fullText": "nice", "expandedUrl": "https://x.com/i/web/status/1"}} for i in range(321)]
+    js = lambda name, obj: f"window.YTD.{name}.part0 = " + json.dumps(obj, indent=1)
+    half = len(tweets) // 2
+    return {"twitter-2026-12-16/data/account.js": js("account", [{"account": {"accountId": "100", "username": "alexdoe"}}]),
+            "twitter-2026-12-16/data/tweets.js": js("tweets", tweets[:half]),
+            "twitter-2026-12-16/data/tweets-part1.js": "window.YTD.tweets.part1 = " + json.dumps(tweets[half:]),
+            "twitter-2026-12-16/data/like.js": js("like", likes),
+            "twitter-2026-12-16/data/direct-messages.js": js("direct_messages", dms)}
+
+
+def telegram(r=None, single=False):
+    r = r or rng(24)
+    chats = []
+    specs = [("Sam Rivera", "personal_chat", 1001), ("Climbing crew", "private_supergroup", None), ("Mom", "personal_chat", 1003)]
+    for ci, (name, typ, other) in enumerate(specs):
+        msgs, mid = [], 1
+        if typ != "personal_chat":
+            msgs.append({"id": mid, "type": "service", "date": f"{YEAR}-01-01T10:00:00", "date_unixtime": str(int(dt.datetime(YEAR, 1, 1, 10, tzinfo=UTC).timestamp())),
+                         "actor": "Alex", "actor_id": "user42", "action": "create_group", "title": name, "text": "", "text_entities": []})
+        for d in days_of(YEAR, r, 0.5 / (ci + 1) + 0.1):
+            for _ in range(r.randint(1, 9)):
+                mid += 1
+                t = evening_time(r, d, 20, 3)
+                mine = r.random() < 0.45
+                sender = ("Alex", "user42") if mine else ((name, f"user{other}") if other else r.choice([("Jo", "user7"), ("Kai", "user8")]))
+                m = {"id": mid, "type": "message", "date": t.strftime("%Y-%m-%dT%H:%M:%S"), "date_unixtime": str(int(t.timestamp())),
+                     "from": sender[0], "from_id": sender[1], "text": "on my way 😂" if r.random() < 0.3 else
+                     ["see ", {"type": "bold", "text": "you"}, " soon 👍"], "text_entities": []}
+                if r.random() < 0.06:
+                    m.update({"media_type": "sticker", "sticker_emoji": "🔥", "file": "stickers/s.webp", "text": ""})
+                elif r.random() < 0.04:
+                    m.update({"media_type": "voice_message", "file": "voice/v.ogg", "duration_seconds": 7, "text": ""})
+                msgs.append(m)
+        chats.append({"name": name, "type": typ, "id": 9000 + ci, "messages": msgs})
+    if single:
+        return {"ChatExport_2026-12-16/result.json": chats[0]}
+    return {"DataExport_2026-12-16/result.json": {"about": "Here is the data you requested.",
+                                                  "personal_information": {"user_id": 42, "first_name": "Alex"},
+                                                  "chats": {"about": "chats", "list": chats}}}
+
+
+def snapchat(r=None, old=False):
+    r = r or rng(25)
+    friends = ["sammy.r", "jojo22", "kai_m", "taylorbee"]
+    chat, snaps = {}, {}
+    for d in days_of(YEAR, r, 0.6):
+        for _ in range(r.randint(1, 6)):
+            f = weighted(r, friends)
+            t = evening_time(r, d, 21, 3)
+            sent = r.random() < 0.5
+            chat.setdefault(f, []).append({"From": "alexdoe" if sent else f, "Media Type": r.choice(["TEXT"] * 8 + ["MEDIA", "STATUS"]),
+                                           "Created": t.strftime("%Y-%m-%d %H:%M:%S UTC"), "Content": "lol" if r.random() < 0.7 else None,
+                                           "Conversation Title": None, "IsSender": sent, "Created(microseconds)": int(t.timestamp() * 1000),
+                                           "IsSaved": False, "Media IDs": ""})
+    for d in days_of(YEAR, r, 0.9, dt.date(YEAR, 11, 16), dt.date(YEAR, 12, 15)):
+        for _ in range(r.randint(1, 8)):
+            f = weighted(r, friends)
+            t = evening_time(r, d, 18, 4)
+            sent = r.random() < 0.5
+            snaps.setdefault(f, []).append({"From": "alexdoe" if sent else f, "Media Type": r.choice(["IMAGE", "VIDEO"]),
+                                            "Created": t.strftime("%Y-%m-%d %H:%M:%S UTC"), "Conversation Title": None, "IsSender": sent,
+                                            "Created(microseconds)": int(t.timestamp() * 1000)})
+    if old:
+        rec = [dict(From=m["From"], **{"Media Type": m["Media Type"], "Created": m["Created"]}) for v in chat.values() for m in v if not m["IsSender"]]
+        snt = [{"To": k, "Media Type": m["Media Type"], "Created": m["Created"]} for k, v in chat.items() for m in v if m["IsSender"]]
+        return {"mydata~1702/json/chat_history.json": {"Received Saved Chat History": rec, "Sent Saved Chat History": snt}}
+    return {"mydata~1702/json/chat_history.json": chat, "mydata~1702/json/snap_history.json": snaps}
+
+
+def _moji_obj(o):
+    if isinstance(o, str):
+        return _moji(o)
+    if isinstance(o, list):
+        return [_moji_obj(v) for v in o]
+    if isinstance(o, dict):
+        return {k: _moji_obj(v) for k, v in o.items()}
+    return o
+
+
+def facebook(r=None):
+    r = r or rng(26)
+    files = {}
+    root = "facebook-alexdoe-2026-12-16/your_facebook_activity"
+    threads = [("renee_123", ["Renée Park", "Alex Doe"], ""), ("bookclub_456", ["Alex Doe", "Jo", "Kai", "Renée Park"], "Book Club"),
+               ("dad_789", ["Dad", "Alex Doe"], "")]
+    for i, (tid, parts, title) in enumerate(threads):
+        msgs = []
+        for d in days_of(YEAR, r, 0.4 / (i + 1) + 0.1):
+            for _ in range(r.randint(1, 7)):
+                t = evening_time(r, d, 20, 3)
+                m = {"sender_name": r.choice(parts), "timestamp_ms": int(t.timestamp() * 1000), "content": "Café at 7?", "is_geoblocked_for_viewer": False}
+                if r.random() < 0.03:
+                    m["is_unsent"] = True
+                if r.random() < 0.02:
+                    m.update({"type": "Call", "call_duration": 120})
+                msgs.append(m)
+        msgs.sort(key=lambda m: -m["timestamp_ms"])
+        half = len(msgs) // 2
+        for k, part in enumerate((msgs[:half], msgs[half:]), 1):
+            files[f"{root}/messages/inbox/{tid}/message_{k}.json"] = _moji_obj(
+                {"participants": [{"name": p} for p in parts], "messages": part, "title": title or parts[0], "is_still_participant": True,
+                 "thread_path": f"inbox/{tid}"})
+    posts = [{"timestamp": int(evening_time(r, d, 12, 3).timestamp()), "data": [{"post": "Great hike today"}], "title": "Alex Doe updated status."}
+             for d in days_of(YEAR, r, 0.05)]
+    files[f"{root}/posts/your_posts__check_ins__photos_and_videos_1.json"] = posts
+    files[f"{root}/comments_and_reactions/comments.json"] = {"comments_v2": [
+        {"timestamp": int(evening_time(r, d, 21, 2).timestamp()), "data": [{"comment": {"comment": "congrats!", "author": "Alex Doe"}}],
+         "title": "Alex Doe commented on Jo's post."} for d in days_of(YEAR, r, 0.1)]}
+    files[f"{root}/comments_and_reactions/likes_and_reactions_1.json"] = [
+        {"timestamp": int(evening_time(r, d, 21, 2).timestamp()), "data": [{"reaction": {"reaction": r.choice(["LIKE", "LIKE", "LOVE", "HAHA"]), "actor": "Alex Doe"}}],
+         "title": "Alex Doe liked Jo's post."} for d in days_of(YEAR, r, 0.3)]
+    e2ee = {"participants": ["Alex Doe", "Morgan Lee"], "threadName": "Morgan Lee", "messages": [
+        {"isUnsent": False, "media": [], "reactions": [], "senderName": r.choice(["Alex Doe", "Morgan Lee"]),
+         "text": "running late", "timestamp": int(evening_time(r, d, 19, 2).timestamp() * 1000), "type": "text"}
+        for d in days_of(YEAR, r, 0.3)]}
+    files["messenger-secure-storage/morgan_lee_10229.json"] = e2ee
+    return files
+
+
+def apple_music(r=None, daily_only=False):
+    r = r or rng(27)
+    head = ["Apple Id Number", "Apple Music Subscription", "Build Version", "Client IP Address", "Content Name", "Content Provider",
+            "Event Type", "Event Start Timestamp", "Event End Timestamp", "Media Duration In Milliseconds", "Media Type",
+            "Play Duration Milliseconds", "Song Name", "Album Name", "Container Artist Name", "End Reason Type", "UTC Offset In Seconds"]
+    rows, daily = [], {}
+    for d in days_of(YEAR, r, 0.7):
+        for _ in range(r.randint(2, 25)):
+            artist, songs = weighted(r, AM_ARTISTS)
+            song = r.choice(songs)
+            t = evening_time(r, d, 18, 4)
+            dur = r.randint(150000, 260000)
+            played = dur if r.random() < 0.8 else r.randint(2000, 29000)
+            rows.append(["1", "true", "x", "203.0.113.9", "", "", "PLAY_START", t.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "", str(dur), "AUDIO",
+                         "0", song, "Album", artist, "", "-25200"])
+            rows.append(["1", "true", "x", "203.0.113.9", "", "", "PLAY_END", t.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                         (t + dt.timedelta(milliseconds=played)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), str(dur), "AUDIO",
+                         str(played), song, "Album", artist, "NATURAL_END_OF_TRACK" if played == dur else "TRACK_SKIPPED_FORWARDS", "-25200"])
+            local = (t - dt.timedelta(hours=7)).strftime("%Y%m%d")
+            k = (f"{artist} - {song}", local)
+            daily[k] = (daily.get(k, (0, 0))[0] + played, daily.get(k, (0, 0))[1] + 1)
+    out = {}
+    if not daily_only:
+        out["Apple Media Services information/Apple_Media_Services/Apple Music Activity/Apple Music Play Activity.csv"] = csv_text(head, rows)
+    out["Apple Media Services information/Apple_Media_Services/Apple Music Activity/Apple Music - Play History Daily Tracks.csv"] = csv_text(
+        ["Country", "Track Identifier", "Media type", "Date Played", "Hours", "Play Duration Milliseconds", "End Reason Type",
+         "Source Type", "Play Count", "Skip Count", "Ignore For Recommendations", "Track Reference", "Track Description"],
+        [["US", "1", "AUDIO", day, "18", str(ms), "NATURAL_END_OF_TRACK", "IPHONE", str(n), "0", "", "1", desc]
+         for (desc, day), (ms, n) in sorted(daily.items())])
+    return out
+
+
+AM_ARTISTS = [("Velvet Harbor", ["Low Tide", "Glass Lungs", "Northern Static"]), ("The Paper Moons", ["Satellite Heart", "Bus Stop"]),
+           ("Juniper Fox", ["Wildfire Season", "Quiet Roads"]), ("DJ Kettle", ["Steam"]), ("Marisol Vega", ["Siete", "Luna Llena"]),
+           ("Hollow Pines", ["Cabin Fever"]), ("Neon Lanterns", ["Arcade Rain"])]
+
+
+def apple_health(r=None, localized=False):
+    r = r or rng(28)
+    tz = dt.timezone(dt.timedelta(hours=-7))
+    f = lambda t: t.astimezone(tz).strftime("%Y-%m-%d %H:%M:%S %z")
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE HealthData [', '<!ELEMENT HealthData (ExportDate,Me,(Record|Workout)*)>',
+           '<!ATTLIST HealthData locale CDATA #REQUIRED>', ']>', '<HealthData locale="en_US">',
+           f' <ExportDate value="{YEAR}-12-16 09:00:00 -0700"/>',
+           ' <Me HKCharacteristicTypeIdentifierDateOfBirth="1990-01-01" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexNotSet"/>']
+    for d in days_of(YEAR, r, 0.97):
+        base = dt.datetime(d.year, d.month, d.day, 15, 0, tzinfo=UTC)  # 08:00 local
+        for src, share in (("Alex’s iPhone", 0.8), ("Alex’s Apple Watch", 1.0)):
+            for h in range(0, 12, 2):
+                v = int(r.gauss(900, 300) * share) if r.random() < 0.9 else 0
+                if v <= 0:
+                    continue
+                s = base + dt.timedelta(hours=h)
+                out.append(f' <Record type="HKQuantityTypeIdentifierStepCount" sourceName="{src}" sourceVersion="17.0" unit="count" '
+                           f'creationDate="{f(s)}" startDate="{f(s)}" endDate="{f(s + dt.timedelta(minutes=50))}" value="{v}"/>')
+                out.append(f' <Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" sourceName="{src}" unit="mi" '
+                           f'creationDate="{f(s)}" startDate="{f(s)}" endDate="{f(s + dt.timedelta(minutes=50))}" value="{v * 0.00047:.4f}"/>')
+        if r.random() < 0.5:
+            s = base + dt.timedelta(hours=3)
+            out.append(f' <Record type="HKQuantityTypeIdentifierFlightsClimbed" sourceName="Alex’s iPhone" unit="count" '
+                       f'creationDate="{f(s)}" startDate="{f(s)}" endDate="{f(s)}" value="{r.randint(1, 12)}"/>')
+        bed = dt.datetime(d.year, d.month, d.day, 5, 30, tzinfo=UTC) + dt.timedelta(minutes=r.randint(-60, 60))  # ~22:30 local, the night before
+        t = bed
+        for stage in ("Core", "Deep", "Core", "REM", "Core"):
+            n = dt.timedelta(minutes=r.randint(40, 110))
+            out.append(f' <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Alex’s Apple Watch" '
+                       f'creationDate="{f(t + n)}" startDate="{f(t)}" endDate="{f(t + n)}" value="HKCategoryValueSleepAnalysisAsleep{stage}"/>')
+            t += n
+        out.append(f' <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Alex’s iPhone" creationDate="{f(t)}" '
+                   f'startDate="{f(bed)}" endDate="{f(t)}" value="HKCategoryValueSleepAnalysisInBed"/>')
+        if r.random() < 0.4:
+            kind = weighted(r, ["Running", "TraditionalStrengthTraining", "Cycling", "Yoga", "Hiking"])
+            s = dt.datetime(d.year, d.month, d.day, 0, 0, tzinfo=UTC) + dt.timedelta(minutes=r.randint(0, 240))  # 17:00-21:00 local
+            mins = r.uniform(20, 75)
+            dist = mins / 9.5 if kind in ("Running", "Hiking") else (mins / 3.5 if kind == "Cycling" else 0)
+            new_style = r.random() < 0.5
+            attrs = (f'workoutActivityType="HKWorkoutActivityType{kind}" duration="{mins:.4f}" durationUnit="min" ' +
+                     (f'totalDistance="{dist:.4f}" totalDistanceUnit="mi" totalEnergyBurned="{mins * 9:.1f}" totalEnergyBurnedUnit="Cal" ' if not new_style else "") +
+                     f'sourceName="Alex’s Apple Watch" creationDate="{f(s)}" startDate="{f(s)}" endDate="{f(s + dt.timedelta(minutes=mins))}"')
+            inner = ""
+            if new_style:
+                if dist:
+                    inner += f'  <WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" startDate="{f(s)}" endDate="{f(s)}" sum="{dist:.4f}" unit="mi"/>\n'
+                inner += f'  <WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" startDate="{f(s)}" endDate="{f(s)}" sum="{mins * 9:.1f}" unit="Cal"/>\n'
+                inner += '  <MetadataEntry key="HKIndoorWorkout" value="0"/>\n'
+            out.append(f' <Workout {attrs}>\n{inner} </Workout>')
+    out.append(' <ActivitySummary dateComponents="2026-01-01" activeEnergyBurned="400"/>')
+    out.append('</HealthData>')
+    name = "apple_health_export/exportar.xml" if localized else "apple_health_export/export.xml"
+    return {name: "\n".join(out) + "\n", "apple_health_export/export_cda.xml": "<ClinicalDocument/>"}
+
+
 BUILDERS = {
     "netflix": netflix_full, "netflix_quick": netflix_quick, "youtube": youtube, "spotify": spotify, "strava": strava,
     "goodreads": goodreads, "letterboxd": letterboxd, "tinder": tinder, "hinge": hinge, "instagram": instagram,
     "tiktok": tiktok, "whatsapp": whatsapp, "discord": discord, "generic": generic_csv,
+    "amazon": amazon, "uber": uber, "reddit": reddit, "x": x, "telegram": telegram, "snapchat": snapchat,
+    "facebook": facebook, "apple_music": apple_music, "apple_health": apple_health,
 }
 
 

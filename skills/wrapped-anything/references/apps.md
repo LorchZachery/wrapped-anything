@@ -17,6 +17,15 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 | TikTok | Profile > menu > Settings and privacy > Account > Download your data > file format **JSON** | A few days | `user_data_tiktok.json` (older: `user_data.json`) |
 | WhatsApp | Open a chat > menu (Android: ⋮ > More; iPhone: tap the name) > Export chat > Without media | Instant | `WhatsApp Chat with NAME.txt`, or `_chat.txt` in the iPhone zip |
 | Discord | User Settings > Data & Privacy > Request all of my data | Up to 30 days | `messages/c*/messages.json` (or `.csv`), `channel.json`, `messages/index.json` |
+| Apple Music | privacy.apple.com > Request a copy of your data > Apple Media Services information | Up to 7 days | `Apple Music Play Activity.csv` (else `Apple Music - Play History Daily Tracks.csv`) |
+| Apple Health | iPhone Health app > your picture (top right) > Export All Health Data | Minutes, on the phone | `apple_health_export/export.xml` (name can be localized) |
+| Amazon | Account > Privacy (amazon.com/hz/privacy-central/data-requests) > Request your data > Your Orders | Days to a month | `Your Amazon Orders/Order History.csv` (older downloads: `Retail.OrderHistory.1.csv`; the old order-history report CSV also works) |
+| Uber | help.uber.com > search "download your data", or myprivacy.uber.com > Download your data | Hours to a few days | `Rider/trips_data.csv` |
+| X (Twitter) | Settings > Your account > Download an archive of your data | 1 to 3 days | `data/tweets.js` (`tweets-part1.js`...), `like.js`, `direct-messages.js`, `account.js` |
+| Reddit | reddit.com/settings/data-request | Up to 30 days | `comments.csv`, `posts.csv`, `post_votes.csv`, `comment_votes.csv`, `subscribed_subreddits.csv` |
+| Snapchat | Settings > My Data, tick "Export JSON files" | Hours to a day | `json/chat_history.json`, `json/snap_history.json` |
+| Telegram | Telegram Desktop > Settings > Advanced > Export Telegram data (format: Machine-readable JSON), or one chat's ⋮ > Export chat history (JSON) | Instant (Telegram may make you wait 24 hours the first time) | `result.json` |
+| Facebook, Messenger | Accounts Center > Your information and permissions > Download your information > Facebook > Format **JSON**; for encrypted Messenger chats: Messenger > Settings > Privacy & safety > End-to-end encrypted chats > Message storage > Download secure storage data | Hours to 2 days | `your_facebook_activity/messages/inbox/*/message_*.json`, posts, `comments.json`, `likes_and_reactions_*.json`, encrypted-chat JSON files |
 
 ## What each recap can and can't show
 
@@ -44,6 +53,24 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 
 **Discord.** Messages you sent (the package only has yours), words, top servers, channels and DMs, DMs vs servers, files sent, first message (all-time).
 
+**Apple Music.** Minutes, plays (30 seconds or more), top artists by time, top songs by plays, time of day. Each row's "UTC Offset In Seconds" puts plays in the zone you were in. Newer exports dropped the artist column from Play Activity; the artist then comes from Container Artist Name or the daily file, and plays with neither are left off the artist cards (with a note). With only the daily file, there is no time of day.
+
+**Apple Health.** Steps (total, daily average, best day, 10,000-step days), walking and running distance, flights climbed, workouts (count, hours, types, longest, time of day) and average sleep. iPhone and Apple Watch both record steps; each day uses whichever device counted more, so they aren't added twice. Sleep counts only time marked asleep (not "in bed") and goes to the morning you woke up. Heart rate, medical records and everything else are not read. The file is read as a stream, so multi-gigabyte exports work.
+
+**Amazon.** Orders, items, total spent (in the currency most orders used; other currencies are named, not added), things bought again and again, biggest buys, spending by month, time of day. Cancelled items are left out. Addresses, payment cards and tracking numbers in the same file are never used.
+
+**Uber.** Completed rides, miles (or km with `--units km`), time in the car, money spent, cities, ride types, longest ride, time of day. Uber Eats orders that appear in the trips file are counted separately. Pickup and drop-off addresses and coordinates are never used, so the recap can't show where someone lives.
+
+**X (Twitter).** Posts, replies and reposts, likes and reposts your posts got, your biggest hit, hashtags, who you replied to, DMs, time of day. like.js has no dates, so "Posts you liked" is all-time. DM partners appear only as account numbers in the archive. Post and DM text is never shown.
+
+**Reddit.** Comments, posts, words, top subreddits, time of day, streaks, average comment length. Vote files have no dates, so the vote card is all-time. IP addresses in the files are never used.
+
+**Snapchat.** Chats sent and received, top chats, snaps sent and opened, time of day, streaks. Snapchat keeps only about a month of snap history, and the recap says which days the snaps cover. Chat text is never read into the recap.
+
+**Telegram.** Messages, sent vs received (the full export knows your account; a single-chat export needs `--me`), top chats, words, stickers and voice notes, top emoji, time of day. Service messages (joins, pins, calls) and Saved Messages are left out.
+
+**Facebook and Messenger.** Messenger messages (sent vs received when your name is known), top chats, posts, comments, reactions. Encrypted Messenger chats only come from the separate "Download secure storage data" files; the main Facebook download no longer has most chats. Unsent messages and call records are left out. Meta's broken text encoding is repaired.
+
 ## Not supported (yet)
 
-Bumble (export format not documented publicly), Snapchat, Apple Health, Garmin, Facebook, X/Twitter, Reddit, Steam (no export file), Kindle. If such a download contains a CSV or a JSON list with dates, `--app generic` still makes a recap.
+Bumble (export format not documented publicly), Garmin, Google Fit, Pinterest, Duolingo, Steam (no export file), Kindle, Uber Eats order details. If such a download contains a CSV or a JSON list with dates, `--app generic` still makes a recap.
