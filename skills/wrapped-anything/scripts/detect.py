@@ -50,13 +50,18 @@ def main(argv=None):
                     "first": ats[0].date().isoformat(), "last": ats[-1].date().isoformat(), "years": years,
                     "notes": parsed["notes"]})
         rows.append([ad.LABEL, len(files), f"{len(ev):,}", f"{ats[0].date()} to {ats[-1].date()}"])
-    generic = None
+    generic, plans, pnotes = None, [], []
     if not out:
         g = adapters.generic.detect(src)
         if g:
             generic = g
+            try:
+                plans, pnotes = adapters.generic.plan(src, g, ctx)
+            except WrappedError as e:
+                pnotes = [str(e)]
     if a.json:
         print(dumps({"version": VERSION, "apps": out, "generic_candidates": generic or [],
+                     "generic_plan": [{k: v for k, v in p.items() if k != "score"} for p in plans],
                      "file_count": len(src.names()), "notes": src.notes}))
         return 0
     print(f"# What's in this export\n\n{len(src.names()):,} file{'' if len(src.names()) == 1 else 's'}.\n")
@@ -66,11 +71,37 @@ def main(argv=None):
             for n in o.get("notes") or []:
                 print(f"- {o['label']}: {n}")
         print("\nNext: `python3 scripts/wrapped.py <same path>` (add --year YYYY or --all-time).")
+    elif generic and plans:
+        print("No app with its own recap was recognized, but this can still become a Wrapped. Proposed mapping "
+              "(confirm it with the user before making the recap):\n")
+        for i, p in enumerate(plans[:5], 1):
+            where = p["files"][0] if len(p["files"]) == 1 else f"{len(p['files'])} files like {p['files'][0]}"
+            print(f"{i}. {where}: {p['rows']:,} row{'' if p['rows'] == 1 else 's'}, {p['first']} to {p['last']}" + ("  <- used by default" if i == 1 else ""))
+            parts = [f"date = '{p['date']}'"]
+            if p["end"]:
+                parts.append(f"end = '{p['end']}' (time = end minus date)")
+            if p["title"]:
+                parts.append(f"name = '{p['title']}'")
+            if p["group"]:
+                parts.append(f"{'person' if p['person'] else 'group'} = '{p['group']}'")
+            if p["duration"]:
+                parts.append(f"duration = '{p['duration']}'" + (" (milliseconds)" if p["unit"] == 0.001 else ""))
+            if p["amount"]:
+                parts.append(f"amount = '{p['amount']}'")
+            print("   " + ", ".join(parts))
+            other = [c for c in p["columns"] if c not in (p["date"], p["end"], p["title"], p["group"], p["duration"], p["amount"])
+                     and not adapters.generic.PRIVATE.search(c)]
+            if other:
+                print("   other columns: " + ", ".join(other[:25]) + (" ..." if len(other) > 25 else ""))
+        print("\nNext: `python3 scripts/wrapped.py PATH --app generic --title \"<what it is>\"`, adding --file for another table "
+              "and --date-col/--title-col/--group-col/--duration-col/--amount-col to change any guess.")
+        for n in pnotes:
+            print(f"- {n}")
     elif generic:
-        print("No app recognized. These files could still work as a generic log of dated rows:\n")
+        print("No app recognized, and none of these files has a date on each row:\n")
         for f in generic[:20]:
             print(f"- {f}")
-        print("\nNext: `python3 scripts/wrapped.py <file> --app generic` (columns are guessed; set them with --date-col etc.).")
+        print("\nNext: check that the export is the data download, or name the date column with --date-col.")
     else:
         print("No supported app and no CSV/JSON files found. Files seen:\n")
         for f in sorted(src.names())[:30]:

@@ -1,11 +1,11 @@
 ---
 name: wrapped-anything
-description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram and Discord Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History file, Twitter archive, Tinder data or a chat export, or asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested Python scripts count everything locally, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram and Discord Wrapped, Amazon and Uber recaps, browser history, or any other app's export (Kindle, Garmin, Slack, any CSV or JSON with dates). Use when someone asks for a wrapped or year in review for an app that has none, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History file, Twitter archive, Tinder data or a chat export, or asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested Python scripts count everything locally, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Wrapped Anything
@@ -34,7 +34,7 @@ Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths he
 | Card images | the HTML page has "Save image" buttons; or add `--png-dir cards/` (needs Chrome, Chromium or Edge) or `--svg-dir cards/` |
 | Story video (9:16, for Instagram and TikTok stories) | the HTML page's **Make a story video** button records an MP4 in the browser (Chrome, Edge, Safari); or add `--video-dir videos/` for an MP4 per app (needs ffmpeg and Chrome, Chromium or Edge; `--video-format gif`, `--seconds-per-card 3`) |
 | Before sharing | add `--hide-names` (and `--no-credit` to drop the small "made with" line) |
-| Any other app's CSV or JSON | `python3 scripts/wrapped.py file.csv --app generic` (columns are guessed; set `--date-col`, `--title-col`, `--group-col`, `--duration-col`, `--amount-col`, and `--title "My coffee"`) |
+| Any other app's export (no adapter of its own) | run `detect.py` first: it proposes which file and columns to use. Then `python3 scripts/wrapped.py export.zip --app generic --title "Kindle" --unit "reading session"`, with `--file` to pick another table, `--date-col`, `--title-col`, `--group-col`, `--duration-col`, `--amount-col` to change a guess, and `--amount-divide 100000 --amount-label km` for raw units |
 
 `wrapped.py` accepts a .zip (even zips inside zips), an unzipped folder, or single files, and several at once. It prints a markdown summary (or `--json`), and writes `wrapped-<app>-<period>.html` in the current folder (`-o` to choose, `--no-html` to skip). Time of day uses the time zone stored in the export when it has one (YouTube's HTML history does), otherwise this computer's time zone; a note always says which. **If you are running in a cloud sandbox or remote machine, its zone is usually UTC: ask the user where they live and pass `--tz America/Denver` (or `-07:00`)**, or peak hours, night-owl lines and day boundaries will be off.
 
@@ -46,6 +46,7 @@ Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 
 
 1. **No export yet?** Read `references/fast-paths.md`. Tell the user to start the full request now (it can take days or up to 30) and, if they want a recap today, give the fastest same-day source for that app: an instant export (Netflix viewing activity, Goodreads, Letterboxd, a WhatsApp chat, Apple Health), a narrowed request (Takeout with only YouTube history), Apple Music's Library.xml, or the browser history file for YouTube, Netflix and Reddit. Say what the quick source can't show, and that they can run the script again on the full download later.
 2. **Inspect**: `detect.py PATH`. It names the apps found, the files it will read, the record counts and the date range. If nothing is recognized, it lists the files; check `references/apps.md` for the right download (a common mistake is Instagram or TikTok in HTML format instead of JSON).
+   - **An app with no adapter** (Kindle, Garmin, Google Fit, Slack, Duolingo, Bumble, anything): `detect.py` prints a **Proposed mapping**: the table it will use and which column means the date, the name, the person or group, the duration and the amount. Tell the user in plain words what will be counted ("each row is one reading session; time comes from total_reading_milliseconds"), check that the units make sense (milliseconds, centimeters), and ask them to confirm or correct it before running `wrapped.py --app generic` with any overrides. Message text is never used as a name; people's names are hidden with `--hide-names`.
 3. **Pick the period.** Default is the latest year in the data (the script skips a year that only has a few days). Ask only if the user's words don't say: "this year", "all time", "last summer".
 4. **Run** `wrapped.py` with the options above.
 5. **Report** in this shape, then give the HTML path and say the cards can be saved as images or turned into a story video from it:
@@ -82,7 +83,7 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "M
 - **Data with no dates** (Reddit votes, X likes) is shown as all-time even in a yearly recap, and a note says so.
 - **Snapchat** keeps only about a month of snap history; chat history goes back further.
 - **Facebook Messenger**: most chats are end-to-end encrypted now and come from Messenger's separate "Download secure storage data", not the Facebook download. Give both.
-- **Bumble, Garmin and other apps** are not supported yet. If the download contains a CSV or JSON list with dates, `--app generic` still makes a recap; otherwise say it isn't supported.
+- **Apps with no adapter** work through the generic path: CSV, JSON (records found at any depth, nested fields as `a.b`), JSON Lines and JavaScript-wrapped JSON, a folder of daily files or one record per file. The table with the most dated rows is used; the notes name the others (`--file` picks one). If no file has a date on each row, say the export can't make a recap.
 - **Story videos** are about 3 seconds per card (a 12-card recap is about 30 seconds, under Instagram's 60-second story limit). The page records in real time, so the tab must stay open. A browser that can only make WebM says so; then suggest Safari, a recent Chrome or `--video-dir`.
 - **Huge exports** (years of Spotify, big group chats): fine; hundreds of thousands of records take seconds.
 - **No code execution available?** Explain how to get the export and what the recap will show, and point to the repository; do not try to count records from a pasted sample.
@@ -94,4 +95,4 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "M
 | `references/fast-paths.md` | The user wants a recap today, or their data request says "up to 30 days": same-day sources per app |
 | `references/apps.md` | How to request each app's download, how long it takes, which files are read, and what each export can and can't show |
 | `references/cards.md` | What every card means and exactly how each number is counted |
-| `references/generic.md` | Making a recap from any other CSV or JSON, and how columns are guessed |
+| `references/generic.md` | Any app with no adapter: what files work, how the table and columns are chosen, and examples (Kindle, Garmin, Google Fit, Slack) |
