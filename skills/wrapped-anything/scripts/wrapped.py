@@ -159,7 +159,7 @@ def default_year(events):
 def make_recap(adapter, src, files, args, tz, ctx):
     parsed = adapter.parse(src, files, ctx)
     auto = (args.tz or "local").lower() == "local"
-    offsets = R.own_offsets(parsed["events"]) if auto else []
+    offsets = R.own_offsets(parsed["events"], tz) if auto else []
     events = R.localize(parsed["events"], tz, keep_offsets=bool(offsets))
     tz_note = (f"Times use the time zone stored in the export (UTC{', UTC'.join(offsets)})." if offsets else
                f"Times are shown in {tz_label(tz)}" + (" (this computer's time zone; pass --tz to change it)." if auto else "."))
