@@ -1,0 +1,123 @@
+# Wrapped Anything: Netflix Wrapped, Strava Wrapped, Tinder Wrapped, Instagram and TikTok Wrapped from Your Own Data
+
+An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Strava, Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord or Spotify, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, ready for Stories.
+
+Everything runs **on your own computer** with plain Python. Nothing is uploaded, and the text of your messages is never shown, only counted.
+
+Works with **Claude Code, Claude.ai, ChatGPT, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI** and any agent that supports the open [Agent Skills](https://agentskills.io) format. The scripts are Python 3.9+ with no dependencies.
+
+![Netflix Wrapped example cards](examples/netflix-cards.png)
+
+## Questions it answers
+
+### Is there a Netflix Wrapped? How do I see my Netflix stats?
+Netflix doesn't make one, so this skill does. Download your viewing activity (instant) or the full data request, and get hours watched, top shows, episodes vs movies, your biggest binge, when you watch and your longest streak. Shared account? Pick one profile with `--profile`.
+
+### How do I get a YouTube Wrapped or YouTube Music Wrapped on desktop, or for all time?
+From a Google Takeout of your YouTube history: videos watched, top channels, Shorts share, most rewatched, top YouTube Music artists and songs, by year or all time.
+
+### Is there a free Strava Wrapped or Strava year in review?
+From Strava's account archive: activities, moving time, distance, climbing in Everests, your sports, longest effort, kudos and streaks. No subscription needed.
+
+### Tinder Wrapped and Hinge Wrapped
+Tinder: app opens, swipes, right-swipe rate, matches, match rate, messages and your best day. Hinge: likes sent and how many had a comment, matches and who liked first, how fast you message after a match, matches you never messaged, and "We Met" dates.
+
+### Instagram Wrapped, TikTok Wrapped, WhatsApp Wrapped and Discord Wrapped
+Instagram: messages sent and received, top chats, posts and stories, accounts you liked most. TikTok: videos watched, your longest scrolling session, likes, top searches. WhatsApp: who texts most, words, top emoji, who starts conversations, streaks. Discord: messages, top servers, channels and DMs.
+
+### Goodreads Wrapped and Letterboxd Wrapped
+Books read, pages, ratings, longest book, most-read authors; films logged, rewatches, highest rated, favorite decades.
+
+### Spotify Wrapped for all time
+Extended streaming history gives minutes, plays, top artists and songs for any year or all time. (For deeper Spotify stats, see the dedicated spotify-all-time-stats skill.)
+
+### Can I make a Wrapped for anything else?
+Yes. Any CSV or JSON list with dates works: a coffee log, orders, workouts, reading logs. Columns are guessed and can be set by name.
+
+## Example cards
+
+All examples are made from synthetic data in each app's real export format (the names are made up).
+
+| | |
+|---|---|
+| ![Tinder Wrapped example](examples/tinder-cards.png) | ![Hinge Wrapped example](examples/hinge-cards.png) |
+| ![Instagram Wrapped example](examples/instagram-cards.png) | ![TikTok Wrapped example](examples/tiktok-cards.png) |
+| ![WhatsApp Wrapped example](examples/whatsapp-cards.png) | ![Strava Wrapped example](examples/strava-cards.png) |
+| ![YouTube Wrapped example](examples/youtube-cards.png) | ![Discord Wrapped example](examples/discord-cards.png) |
+
+More in [examples/](examples/).
+
+## Install
+
+### Claude Code
+
+```text
+/plugin marketplace add LorchZachery/wrapped-anything
+/plugin install wrapped-anything@wrapped-anything
+```
+
+### Codex, Cursor, GitHub Copilot, Gemini CLI and other agents
+
+```bash
+npx skills add LorchZachery/wrapped-anything
+```
+
+This uses the open-source [`skills`](https://github.com/vercel-labs/skills) installer (needs Node.js) and asks which agents to install for.
+
+### Claude.ai and the Claude desktop app
+
+1. Download `wrapped-anything.zip` from this repo's [Releases](https://github.com/LorchZachery/wrapped-anything/releases) page.
+2. In Claude, open **Customize > Skills** (on some plans and versions this is under **Settings**), choose **Add**, then **Upload skill**, and select the zip.
+3. Turn the skill on. Skills need code execution enabled; on Team and Enterprise plans an admin may need to allow uploads.
+
+### ChatGPT
+
+1. Download `wrapped-anything.zip` from [Releases](https://github.com/LorchZachery/wrapped-anything/releases).
+2. In ChatGPT, open **Skills** (at the time of writing: **Plugins** in the sidebar, then the **Skills** tab), choose **Add**, then **Upload from your computer**.
+3. Skills in ChatGPT are currently available on Business, Enterprise, Healthcare and Edu workspaces, and a workspace admin may need to enable skill uploads. Menu names change; check OpenAI's help center if yours differ.
+
+### Manual install
+
+Copy the `skills/wrapped-anything` folder into your agent's skills folder (for example `~/.claude/skills/` for Claude Code).
+
+## How to use it
+
+Download your data (the skill tells you how for each app and how long it takes), then ask, for example:
+
+- "Make me a Netflix Wrapped from this zip."
+- "Here's my Google Takeout. YouTube Wrapped for 2026, please."
+- "Tinder Wrapped for all time from data.json."
+- "Make a Wrapped of my group chat with the guys" (with the exported WhatsApp chat).
+- "Strava year in review in miles."
+- "Make a Wrapped from my coffee log spreadsheet."
+
+## The scripts
+
+| Script | What it does |
+|---|---|
+| `detect.py` | Says which apps a download holds, which files will be read, how many records and which dates. Changes nothing. |
+| `wrapped.py` | Makes the recap: markdown summary (or `--json`), an HTML page of story cards with "Save image" buttons, and optionally `--svg-dir` / `--png-dir` card files. Options: `--year`, `--all-time`, `--from/--to`, `--tz`, `--app`, `--hide-names`, `--no-credit`, `--me`, `--profile`, `--units mi`, and column options for any CSV. |
+
+Every number is a plain count or sum of the records in your export; [references/cards.md](skills/wrapped-anything/references/cards.md) explains each one. [references/apps.md](skills/wrapped-anything/references/apps.md) lists how to get each app's data and what it can show.
+
+## FAQ
+
+**Is my data uploaded anywhere?** No. The scripts read the zip on your computer and write an HTML file next to you. The HTML page loads nothing from the internet: no outside fonts, scripts, images or trackers.
+
+**Does it read my messages?** It counts messages, words, emoji and media to make the numbers. The text itself is never printed or written to any output; the tests check this.
+
+**Can I hide my friends' names before sharing?** Yes: `--hide-names` turns them into "Chat 1", "Person 1" and so on.
+
+**Why no hours for YouTube or TikTok?** Their exports list what you watched and when, but not for how long. The skill doesn't guess; TikTok gets "time in scrolling sessions", measured from first to last video of each sitting.
+
+**Which apps are next?** Bumble, Snapchat, Apple Health and Garmin are on the list. Until then, any CSV or JSON with dates works with `--app generic`.
+
+**Is this affiliated with Spotify, Netflix or any app shown?** No. "Wrapped" here describes the style of recap. The cards use their own design and no app logos.
+
+## License
+
+[MIT](LICENSE)
+
+More free skills from Lorch Labs: [Backcountry trip planner (hiking time calculator)](https://github.com/LorchZachery/backcountry-trip-planner) · [GPX file fixer (merge, convert, reduce points)](https://github.com/LorchZachery/gpx-file-fixer) · [Printable topo map (GPX to PDF map)](https://github.com/LorchZachery/printable-topo-map) · [App store age verification (Texas SB 2420, California AB 1043)](https://github.com/LorchZachery/app-store-age-verification) · [App business review (legal review and launch checklist)](https://github.com/LorchZachery/app-business-review) · [Android developer verification (package name and signing key)](https://github.com/LorchZachery/android-developer-verification)
+
+<sub>Made by Lorch Labs LLC · [lorchlabs.com](https://lorchlabs.com) · [admin@lorchlabs.com](mailto:admin@lorchlabs.com)</sub>

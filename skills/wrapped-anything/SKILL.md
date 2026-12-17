@@ -1,0 +1,86 @@
+---
+name: wrapped-anything
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix Wrapped, YouTube and YouTube Music Wrapped, Strava year in review, Goodreads and Letterboxd Wrapped, Tinder and Hinge Wrapped, Instagram Wrapped, TikTok Wrapped, WhatsApp chat Wrapped, Discord Wrapped, Spotify all-time Wrapped, or a Wrapped for any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants all-time stats from a Google Takeout, Netflix viewing history, Strava activities.csv, Tinder data.json, Hinge matches.json, Instagram or TikTok download, WhatsApp chat export or Discord data package, or asks how to get their data to make one. Tested Python scripts count everything on the user's computer, nothing is uploaded, and write an HTML page of 1080x1920 cards that save as images, plus markdown or JSON. Message text is never shown."
+license: MIT
+compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
+metadata:
+  author: Lorch Labs LLC
+  version: "1.0.0"
+---
+
+# Wrapped Anything
+
+Turn an app's data download into a Wrapped-style recap: big numbers, top 5 lists, when you're most active, streaks, biggest days and a few plain "personality" lines, as story cards people can share. **Never count records by hand or estimate from a sample.** Run the scripts, then report what they printed.
+
+## Ground rules (always)
+
+- **Everything stays on the user's computer.** Don't upload exports anywhere and don't paste their contents into chat. The scripts read the zip in place.
+- **Never show message text.** Dating, Instagram, WhatsApp and Discord exports contain private messages. The scripts only count them. Don't open those files to quote from them.
+- **Names of other people** (chat partners, matches) appear on cards. Before the user shares cards publicly, offer `--hide-names`. It swaps names for "Chat 1", "Person 2" and so on, and the user's own name for "You"; titles such as shows, songs and channels stay. Tell the user what is still visible before they post.
+- **Report the numbers the script printed**, including every note under "Notes" (left-out trailers or ads, partial date ranges, guessed columns). Never round differently or add numbers it didn't print.
+- **Don't invent stats the export can't support.** For example, YouTube and TikTok history has no watch time, and Hinge only lists messages you sent. `references/apps.md` lists what each export holds.
+- This is not affiliated with any app. Don't use app logos, and call the result "your Netflix recap" or "Netflix Wrapped-style" when it matters.
+
+## Running the scripts
+
+Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths here are relative to this skill's folder: run from there or use full paths. Every script has `--help`.
+
+| Step | Run |
+|---|---|
+| See what's inside a download (changes nothing) | `python3 scripts/detect.py ~/Downloads/export.zip` |
+| Make the recap (latest year) | `python3 scripts/wrapped.py ~/Downloads/export.zip` |
+| A specific year / all time / a date range | add `--year 2025`, `--all-time`, or `--from 2025-06-01 --to 2025-08-31` |
+| Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, youtube, youtube_music, spotify, strava, goodreads, letterboxd, tinder, hinge, instagram, tiktok, whatsapp, discord, generic) |
+| Card images | the HTML page has "Save image" buttons; or add `--png-dir cards/` (needs Chrome, Chromium or Edge) or `--svg-dir cards/` |
+| Before sharing | add `--hide-names` (and `--no-credit` to drop the small "made with" line) |
+| Any other app's CSV or JSON | `python3 scripts/wrapped.py file.csv --app generic` (columns are guessed; set `--date-col`, `--title-col`, `--group-col`, `--duration-col`, `--amount-col`, and `--title "My coffee"`) |
+
+`wrapped.py` accepts a .zip (even zips inside zips), an unzipped folder, or single files, and several at once. It prints a markdown summary (or `--json`), and writes `wrapped-<app>-<period>.html` in the current folder (`-o` to choose, `--no-html` to skip). Time of day uses the time zone stored in the export when it has one (YouTube's HTML history does), otherwise this computer's time zone; a note always says which. **If you are running in a cloud sandbox or remote machine, its zone is usually UTC: ask the user where they live and pass `--tz America/Denver` (or `-07:00`)**, or peak hours, night-owl lines and day boundaries will be off.
+
+App-specific options: `--me "Name"` (WhatsApp and Instagram: your name as it appears in chats, to split sent and received; usually found automatically when there are several chats), `--profile NAME` (Netflix: one profile), `--units mi` (Strava), `--date-order dmy` (when dates like 03/04/24 are ambiguous and the script says so).
+
+Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 bad arguments.
+
+## Workflow
+
+1. **No export yet?** Tell the user exactly how to request it and how long it takes, from `references/apps.md`. Point out the instant options first (Netflix's viewing activity CSV, Goodreads, Letterboxd, a WhatsApp chat export, Google Takeout for YouTube) when they want a recap today.
+2. **Inspect**: `detect.py PATH`. It names the apps found, the files it will read, the record counts and the date range. If nothing is recognized, it lists the files; check `references/apps.md` for the right download (a common mistake is Instagram or TikTok in HTML format instead of JSON).
+3. **Pick the period.** Default is the latest year in the data (the script skips a year that only has a few days). Ask only if the user's words don't say: "this year", "all time", "last summer".
+4. **Run** `wrapped.py` with the options above.
+5. **Report** in this shape, then give the HTML path and say the cards can be saved as images from it:
+
+```markdown
+**Your 2026 Netflix Wrapped** (Jan 1 to Dec 14, 2026)
+
+- **You watched:** 437 hours · 374 episodes and 7 movies
+- **Top shows:** 1. ... 2. ... 3. ...
+- **Peak:** Sundays around 8 pm
+- **Longest streak:** 14 days
+- <one or two personality lines the script printed>
+
+Notes: <every note the script printed, in plain words>
+
+Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image")
+```
+
+6. If a number looks wrong (for example a whole year missing, or an unexpectedly tiny count), run `detect.py` again and explain what the export covers before the user shares anything.
+
+## Edge cases
+
+- **All time**: month bars add every year together and say so; the "by year" card is the one to compare years.
+- **Partial years**: the recap says when data starts late or stops early (for example Spotify's one-year account data, or Instagram's export that keeps only recent likes). Say so in the report.
+- **Shared Netflix accounts**: the script names the profiles it found. Use `--profile` for one person; a wrong name gets an error that lists the profiles.
+- **Google Takeout with YouTube**: both YouTube and YouTube Music recaps come from the same file, so one run makes both (use `--app youtube` for only one). Takeout's HTML history works, but JSON is more reliable (non-English HTML dates may not parse; the script says when).
+- **WhatsApp**: one exported chat per file. Give several files (or a folder) for a recap across chats. Dates follow the phone's region; the script detects day/month order and says when it can't.
+- **Tinder**: swipes, matches and app opens are daily totals, so there is no time-of-day for them; message times come from your sent messages.
+- **Bumble, Snapchat, Apple Health and other apps** are not supported yet. If the download contains a CSV or JSON list with dates, `--app generic` still makes a recap; otherwise say it isn't supported.
+- **Huge exports** (years of Spotify, big group chats): fine; hundreds of thousands of records take seconds.
+- **No code execution available?** Explain how to get the export and what the recap will show, and point to the repository; do not try to count records from a pasted sample.
+
+## Reference files
+
+| File | Read when |
+|---|---|
+| `references/apps.md` | How to request each app's download, how long it takes, which files are read, and what each export can and can't show |
+| `references/cards.md` | What every card means and exactly how each number is counted |
+| `references/generic.md` | Making a recap from any other CSV or JSON, and how columns are guessed |

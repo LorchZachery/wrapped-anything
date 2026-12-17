@@ -1,0 +1,33 @@
+{
+  "name": "wrapped-anything",
+  "version": "1.0.0",
+  "description": "Spotify Wrapped style recap for any app from its data download: Netflix, YouTube, YouTube Music, Strava, Goodreads, Letterboxd, Tinder, Hinge, Instagram, TikTok, WhatsApp, Discord, Spotify, or any CSV with dates. Shareable story cards, made offline; message text is never shown.",
+  "author": {
+    "name": "Lorch Labs LLC",
+    "url": "https://lorchlabs.com"
+  },
+  "homepage": "https://github.com/LorchZachery/wrapped-anything",
+  "repository": "https://github.com/LorchZachery/wrapped-anything",
+  "license": "MIT",
+  "keywords": [
+    "netflix wrapped",
+    "youtube wrapped",
+    "youtube music wrapped",
+    "strava wrapped",
+    "strava year in review",
+    "goodreads wrapped",
+    "letterboxd wrapped",
+    "tinder wrapped",
+    "hinge wrapped",
+    "instagram wrapped",
+    "tiktok wrapped",
+    "whatsapp wrapped",
+    "discord wrapped",
+    "spotify wrapped all time",
+    "wrapped generator",
+    "make your own wrapped",
+    "google takeout analyzer",
+    "year in review",
+    "data export analyzer"
+  ]
+}
