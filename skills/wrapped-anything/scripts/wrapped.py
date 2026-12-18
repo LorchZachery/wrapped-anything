@@ -238,6 +238,9 @@ def make_recap(adapter, src, files, args, tz, ctx):
         raise WrappedError(f"No {adapter.LABEL} data in {label}. The export covers {first} to {last} "
                            f"(years: {', '.join(map(str, years))}).")
     s0, s1 = sel[0]["at"].date(), sel[-1]["at"].date()
+    cov = (parsed.get("facts") or {}).get("covers")
+    if cov:  # quiet days aren't events; use the range the source says it covers
+        s0, s1 = min(s0, max(cov[0], start or cov[0])), max(s1, min(cov[1], end or cov[1], dt.date.today()))
     covered = (s1 - s0).days + 1
     only_totals = bool((parsed.get("facts") or {}).get("all_time_only"))
     partial = bool(start and end and not all_time and covered < 0.6 * ((min(end, dt.date.today()) - start).days + 1))

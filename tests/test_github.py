@@ -261,6 +261,19 @@ class Contributions(unittest.TestCase):
         self.assertIn(str(best["contributionCount"]), c["Busiest day"]["sub"])
         self.assertTrue(any("private" in n for n in r["notes"]))
 
+    def test_quiet_year_is_not_partial(self):
+        # a real account active on only two days: the calendar still covers the whole year
+        for w in self.cc()["contributionCalendar"]["weeks"]:
+            for d in w["contributionDays"]:
+                d["contributionCount"] = 5 if d["date"] in (f"{YEAR}-12-01", f"{YEAR}-12-02") else 0
+        for k, v in self.cc().items():
+            if isinstance(v, dict) and "nodes" in v:
+                v["nodes"] = []          # no dated PRs or issues either
+        json.dump(self.data, open(self.path, "w"))
+        r = gh(run_json(self.path))
+        self.assertFalse(any("Partial data" in n for n in r["notes"]), r["notes"])
+        self.assertTrue(r["sub"].startswith(f"Jan 1, {YEAR}"), r["sub"])
+
     def test_totals_skipped_for_part_of_year(self):
         r = gh(run_json(self.path, "--from", f"{YEAR}-03-01", "--to", f"{YEAR}-04-30"))
         c = cards_by_label(r)

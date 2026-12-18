@@ -190,6 +190,9 @@ def _gql_events(src, f, notes, facts):
                 date = dt.date.fromisoformat(txt(dct(day).get("date"))[:10])
             except ValueError:
                 continue
+            # the calendar lists empty days too, so it says which days the data covers
+            c = facts.get("covers")
+            facts["covers"] = (min(c[0], date), max(c[1], date)) if c else (date, date)
             if isinstance(n, int) and n > 0:
                 at = dt.datetime(date.year, date.month, date.day, 12, tzinfo=dt.timezone.utc)
                 evs.append(event(ID, "contribution", at, "", "", count=n, date_only=True))
