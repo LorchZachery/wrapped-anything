@@ -119,7 +119,7 @@ def pick_adapters(src, args):
 
 def anonymize(adapter, events, me):
     names = {}
-    if not getattr(adapter, "PEOPLE", False):
+    if not getattr(adapter, "PEOPLE", False) and adapter.ID != "github":
         return names
 
     def alias(name, prefix):
@@ -135,6 +135,11 @@ def anonymize(adapter, events, me):
         if adapter.ID == "generic":
             if e["extra"].get("person"):
                 e["group"] = alias(e["group"], "Person")
+            continue
+        if adapter.ID == "github":
+            # Repo names can be private projects: number them, and drop commit/PR titles.
+            e["group"] = alias(e["group"], "Repo")
+            e["title"] = ""
             continue
         if adapter.ID == "discord":
             if e["extra"].get("dm"):
@@ -200,6 +205,17 @@ def make_recap(adapter, src, files, args, tz, ctx):
     if args.hide_names:
         me = (parsed.get("facts") or {}).get("me") or args.me
         names = anonymize(adapter, events, me)
+        facts = parsed.get("facts") if isinstance(parsed.get("facts"), dict) else {}
+        def repo_alias(k):
+            if ("Repo", k) not in names:
+                names[("Repo", k)] = f"Repo {sum(1 for x in names if x[0] == 'Repo') + 1}"
+            return names[("Repo", k)]
+
+        if adapter.ID == "github":   # per-repo totals from the API
+            for y, c in list((facts.get("repo_commits_by_year") or {}).items()):
+                facts["repo_commits_by_year"][y] = type(c)({repo_alias(k): v for k, v in c.items()})
+            if isinstance(facts.get("repo_lang"), dict):
+                facts["repo_lang"] = {repo_alias(k): v for k, v in facts["repo_lang"].items()}
         if names or me:
             parsed["notes"] = [scrub(n, names, me) for n in parsed.get("notes") or []]
         if me and isinstance(parsed.get("facts"), dict) and getattr(adapter, "PEOPLE", False):
@@ -222,6 +238,9 @@ def make_recap(adapter, src, files, args, tz, ctx):
         raise WrappedError(f"No {adapter.LABEL} data in {label}. The export covers {first} to {last} "
                            f"(years: {', '.join(map(str, years))}).")
     s0, s1 = sel[0]["at"].date(), sel[-1]["at"].date()
+    cov = (parsed.get("facts") or {}).get("covers")
+    if cov:  # quiet days aren't events; use the range the source says it covers
+        s0, s1 = min(s0, max(cov[0], start or cov[0])), max(s1, min(cov[1], end or cov[1], dt.date.today()))
     covered = (s1 - s0).days + 1
     only_totals = bool((parsed.get("facts") or {}).get("all_time_only"))
     partial = bool(start and end and not all_time and covered < 0.6 * ((min(end, dt.date.today()) - start).days + 1))
@@ -238,7 +257,7 @@ def make_recap(adapter, src, files, args, tz, ctx):
     elif all_time and covered < 120 and not only_totals:
         notes.append(f"Partial data: this export covers only {R.plural(covered, 'day')} ({s0} to {s1}), "
                      "so 'all time' here means those days.")
-    ctx2 = dict(ctx, all_time=all_time, period_filtered=not all_time and (first < (start or first) or last > (end or last)))
+    ctx2 = dict(ctx, all_time=all_time, period_start=start, period_end=end, period_filtered=not all_time and (first < (start or first) or last > (end or last)))
     cards = adapter.cards(sel, ctx2, parsed)
     if all_time:
         for c in cards:
@@ -276,6 +295,17 @@ def _pretty_name(files):
     return base[:1].upper() + base[1:] if base else "Your data"
 
 
+def _since(args):
+    """Earliest day worth reading for sources that can filter up front (git log). A day early for time zones."""
+    if args.all_time:
+        return None
+    if args.start:
+        return (parse_day(args.start, "--from") - dt.timedelta(days=1)).isoformat()
+    if args.year:
+        return f"{args.year - 1}-12-31"
+    return None
+
+
 def main(argv=None):
     args = build_args(argv)
     render.CREDIT = not args.no_credit
@@ -285,7 +315,7 @@ def main(argv=None):
     ctx = {"tz": tz, "me": args.me, "profile": args.profile, "date_order": args.date_order, "units": args.units,
            "date_col": args.date_col, "file": args.file, "unit": args.unit,
            "amount_divide": args.amount_divide, "amount_label": args.amount_label, "title_col": args.title_col, "group_col": args.group_col,
-           "duration_col": args.duration_col, "amount_col": args.amount_col}
+           "duration_col": args.duration_col, "amount_col": args.amount_col, "since": _since(args)}
     recaps, errors = [], []
     for a, files in found:
         try:

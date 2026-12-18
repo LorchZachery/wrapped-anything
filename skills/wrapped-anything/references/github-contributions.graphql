@@ -1,0 +1,44 @@
+# GitHub Wrapped: your contribution numbers for one year (GitHub allows at most one year per query).
+# Run with the GitHub CLI, signed in as you (gh auth login), and save the output:
+#   gh api graphql -F query=@github-contributions.graphql -f from=2026-01-01T00:00:00Z -f to=2026-12-31T23:59:59Z > github-2026.json
+# Then: python3 scripts/wrapped.py github-2026.json
+# Read-only: it only asks for your own contribution counts, PRs, issues and reviews.
+query ($from: DateTime, $to: DateTime) {
+  viewer {
+    login
+    contributionsCollection(from: $from, to: $to) {
+      startedAt
+      endedAt
+      totalCommitContributions
+      totalIssueContributions
+      totalPullRequestContributions
+      totalPullRequestReviewContributions
+      totalRepositoryContributions
+      restrictedContributionsCount
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+      commitContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner isPrivate primaryLanguage { name } }
+        contributions { totalCount }
+      }
+      pullRequestContributions(first: 100) {
+        totalCount
+        nodes { occurredAt pullRequest { title merged additions deletions repository { nameWithOwner isPrivate } } }
+      }
+      issueContributions(first: 100) {
+        totalCount
+        nodes { occurredAt issue { title repository { nameWithOwner isPrivate } } }
+      }
+      pullRequestReviewContributions(first: 100) {
+        totalCount
+        nodes { occurredAt repository { nameWithOwner isPrivate } }
+      }
+      repositoryContributions(first: 100) {
+        totalCount
+        nodes { occurredAt repository { nameWithOwner isPrivate } }
+      }
+    }
+  }
+}

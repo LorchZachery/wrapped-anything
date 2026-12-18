@@ -20,12 +20,20 @@ import io
 import json
 import os
 import re
+import shutil
 import sys
+import tarfile
+import tempfile
 import zipfile
 
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 UTC = dt.timezone.utc
 MAX_NESTED_ZIP_BYTES = 4 * 1024 ** 3
+MAX_TAR_MEMBER_BYTES = 256 * 1024 ** 2
+# Folders that hold dependencies or build output, never an app export. Skipped to keep big code folders fast.
+SKIP_DIRS = {"node_modules", ".venv", "venv", "__pycache__", ".tox", ".gradle", ".idea", "Pods", "DerivedData",
+             ".next", ".cache", ".mypy_cache", ".pytest_cache"}
+_TEMP_DIRS = []
 
 
 class WrappedError(Exception):
@@ -290,9 +298,10 @@ class Source:
         self.sizes = {}
         self.notes = []
         self._zips = []
+        self.git_repos = []   # folders that are git repositories (work trees or bare), for the GitHub adapter
         for p in paths:
             self._add(p)
-        if not self.files:
+        if not self.files and not self.git_repos:
             raise WrappedError("No files found in " + ", ".join(paths) + ".")
 
     def _put(self, rel, opener, size):
@@ -320,7 +329,14 @@ class Source:
                                    "Settings > Privacy & Security, then run this on the copy.")
         if os.path.isdir(p):
             for root, dirs, files in os.walk(p):
-                dirs.sort()
+                kind = git_repo_kind(root)
+                if kind:
+                    if root not in self.git_repos:
+                        self.git_repos.append(root)
+                    if kind == "bare" or root != p:
+                        dirs[:] = []    # a repo inside the folder: read it with git, not file by file
+                        continue
+                dirs[:] = sorted(d for d in dirs if d != ".git" and d not in SKIP_DIRS)
                 for f in sorted(files):
                     full = os.path.join(root, f)
                     rel = prefix + os.path.relpath(full, p).replace(os.sep, "/")
@@ -330,8 +346,62 @@ class Source:
                         self._put(rel, lambda full=full: open(full, "rb"), os.path.getsize(full))
         elif p.lower().endswith(".zip") or zipfile.is_zipfile(p):
             self._add_zip_file(p, prefix + os.path.basename(p) + "/")
+        elif re.search(r"\.(tar|tar\.gz|tgz)$", p, re.I) or _is_tar(p):
+            self._add_tar(p, prefix + os.path.basename(p) + "/")
         else:
             self._put(prefix + os.path.basename(p), lambda p=p: open(p, "rb"), os.path.getsize(p))
+
+    def _add_tar(self, path, prefix):
+        """A .tar/.tar.gz (GitHub's account export). Read in one pass: small files go to memory, git
+        repositories (bare '<name>.git' folders) are unpacked to a temp folder so git can read them."""
+        try:
+            t = tarfile.open(path, "r:*")
+        except (tarfile.TarError, OSError, EOFError):
+            raise WrappedError(f"{path} is not a valid .tar.gz file (download interrupted?). Download it again.")
+        tmp, repos = None, set()
+        with t:
+            try:
+                for m in t:
+                    name = m.name.replace("\\", "/")
+                    parts = [x for x in name.split("/") if x not in ("", ".")]
+                    if not parts or ".." in parts or name.startswith("/"):
+                        continue
+                    rel = "/".join(parts)
+                    git = next((i for i, x in enumerate(parts[:-1]) if x.endswith(".git")), None)
+                    if git is not None:
+                        if not (m.isfile() or m.isdir()):
+                            continue    # links and devices: never unpack
+                        if tmp is None:
+                            tmp = tempfile.mkdtemp(prefix="wrapped-git-")
+                            _TEMP_DIRS.append(tmp)
+                        dest = os.path.join(tmp, *parts)
+                        repos.add(os.path.join(tmp, *parts[:git + 1]))
+                        if m.isdir():
+                            os.makedirs(dest, exist_ok=True)
+                            continue
+                        os.makedirs(os.path.dirname(dest), exist_ok=True)
+                        with t.extractfile(m) as fin, open(dest, "wb") as fout:
+                            shutil.copyfileobj(fin, fout)
+                        continue
+                    if not m.isfile():
+                        continue
+                    if m.size > MAX_TAR_MEMBER_BYTES:
+                        self.notes.append(f"Skipped {prefix}{rel}: too large to read from inside the .tar.gz; unpack it first.")
+                        continue
+                    data = t.extractfile(m).read()
+                    if rel.lower().endswith(".zip"):
+                        try:
+                            self._add_zip(zipfile.ZipFile(io.BytesIO(data)), prefix + rel + "/")
+                            continue
+                        except zipfile.BadZipFile:
+                            pass
+                    self._put(prefix + rel, lambda data=data: io.BytesIO(data), len(data))
+            except (tarfile.TarError, OSError, EOFError, zlib_error()) as e:
+                self.notes.append(f"{os.path.basename(path)} ended early ({e.__class__.__name__}); read what was there. "
+                                  "If numbers look low, download it again.")
+        for r in sorted(repos):
+            if git_repo_kind(r):
+                self.git_repos.append(r)
 
     def _add_zip_file(self, path, prefix):
         try:
@@ -407,6 +477,40 @@ class Source:
         """List of rows (lists). Sniffs ',', ';' and tab."""
         txt = self.read_text(rel)
         return csv_rows(txt)
+
+
+def zlib_error():
+    import zlib
+    return zlib.error
+
+
+def _is_tar(p):
+    try:
+        return tarfile.is_tarfile(p)
+    except (OSError, tarfile.TarError):
+        return False
+
+
+def git_repo_kind(path):
+    """'work' for a folder with a .git inside, 'bare' for a bare repository (GitHub's export has these), else None."""
+    try:
+        if os.path.exists(os.path.join(path, ".git", "HEAD")) or os.path.isfile(os.path.join(path, ".git")):
+            return "work"
+        if os.path.isfile(os.path.join(path, "HEAD")) and os.path.isdir(os.path.join(path, "objects")) \
+                and os.path.isdir(os.path.join(path, "refs")):
+            return "bare"
+    except OSError:
+        pass
+    return None
+
+
+def _cleanup_temp():
+    for d in _TEMP_DIRS:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+import atexit  # noqa: E402
+atexit.register(_cleanup_temp)
 
 
 def decode(b):
