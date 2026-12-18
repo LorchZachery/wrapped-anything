@@ -15,6 +15,7 @@ Most privacy downloads take days, and some say "up to 30 days". People want thei
 | Telegram | Telegram Desktop > Export Telegram data (JSON) | Instant, but Telegram may make a first export wait 24 hours |
 | Apple Health | Health app > your picture > Export All Health Data | Minutes, on the phone. It also holds workouts that Strava, Garmin or other apps synced to Health. |
 | YouTube, YouTube Music | Google Takeout with **only** YouTube selected, and only "history" in its options | Usually minutes to a few hours when nothing else is selected |
+| GitHub | A folder of the user's git repos (`wrapped.py ~/code`), and/or `gh api graphql` with `references/github-contributions.graphql` (one year per run) | Instant. The account export (Settings > Account > Export account data) is emailed when ready and adds issues, comments and releases. |
 | Strava | Settings > My Account > Request your archive | Usually a few hours. Same day: the Apple Health export, if Strava syncs to Health. |
 
 ## Same day, partial recap

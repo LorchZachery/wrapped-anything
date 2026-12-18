@@ -9,7 +9,7 @@ SKILL_DIR = os.path.join(ROOT, "skills", "wrapped-anything")
 SKILL = os.path.join(SKILL_DIR, "SKILL.md")
 FOOTER = ("<sub>Made by Lorch Labs LLC · [lorchlabs.com](https://lorchlabs.com) · "
           "[admin@lorchlabs.com](mailto:admin@lorchlabs.com)</sub>")
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 
 
 def front():
@@ -46,7 +46,7 @@ class Links(unittest.TestCase):
         with open(SKILL, encoding="utf-8") as f:
             body = f.read()
         scripts = set(re.findall(r"scripts/([a-z_]+\.py)\b", body))
-        refs = set(re.findall(r"references/[\w-]+\.md", body))
+        refs = set(re.findall(r"references/[\w-]+\.(?:md|graphql)", body))
         self.assertEqual(scripts, {"detect.py", "wrapped.py"})
         for name in scripts:
             self.assertTrue(os.path.exists(os.path.join(SKILL_DIR, "scripts", name)), name)

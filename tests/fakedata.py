@@ -934,6 +934,179 @@ def slack(r=None):
     return out
 
 
+# --- GitHub ---------------------------------------------------------------------------------------------------
+
+GH_ME = "octo-dev"
+GH_EMAIL = "octo@example.com"
+GH_REPOS = ["octo-dev/trail-app", "octo-dev/dotfiles", "octo-dev/secret-lab", "acme/widgets"]
+GH_PRIVATE = {"octo-dev/secret-lab"}
+GH_FILES = [("src/app.py", 5), ("src/util.py", 3), ("web/index.ts", 3), ("web/style.css", 1), ("README.md", 1),
+            ("Cargo.lock", 1), ("data/big.json", 1)]
+
+
+def _gh_time(r, day):
+    h = int(r.gauss(22, 3)) % 24     # a night owl
+    return dt.datetime(day.year, day.month, day.day, h, r.randrange(60), r.randrange(60), tzinfo=UTC)
+
+
+def github_export(r=None):
+    """Account export layout (Settings > Account > Export account data), field names as in a real export."""
+    r = r or rng(41)
+    gh = "https://github.com/"
+    users = [{"type": "user", "url": gh + "helper-bot", "login": "helper-bot", "name": "Helper", "emails": [],
+              "created_at": "2015-01-01T00:00:00Z"},
+             {"type": "user", "url": gh + GH_ME, "login": GH_ME, "name": "Octo Dev",
+              "emails": [{"address": GH_EMAIL, "primary": True, "verified": True}], "created_at": "2014-05-01T00:00:00Z"}]
+    repos = []
+    for i, full in enumerate(GH_REPOS):
+        owner, name = full.split("/")
+        repos.append({"type": "repository", "url": gh + full, "owner": gh + owner, "name": name, "description": None,
+                      "private": full in GH_PRIVATE, "created_at": f"{YEAR if i == 0 else YEAR - 3}-0{i + 2}-10T12:00:00Z",
+                      "git_url": f"tarball://root/repositories/{full}.git", "default_branch": "main"})
+    prs, issues, comments, reviews, releases = [], [], [], [], []
+    n = 0
+    for day in days_of(YEAR, r, 0.25):
+        n += 1
+        repo = weighted(r, GH_REPOS[:2] + GH_REPOS[3:])
+        by_me = r.random() < 0.8
+        at = _gh_time(r, day)
+        merged = r.random() < 0.7
+        prs.append({"type": "pull_request", "url": f"{gh}{repo}/pull/{n}", "user": gh + (GH_ME if by_me else "helper-bot"),
+                    "repository": gh + repo, "title": f"Change {n}", "body": "", "base": {"ref": "main"}, "head": {"ref": f"b{n}"},
+                    "merged_at": (at + dt.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ") if merged else None,
+                    "closed_at": None, "created_at": at.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        if r.random() < 0.5:
+            issues.append({"type": "issue", "url": f"{gh}{repo}/issues/{n}", "repository": gh + repo,
+                           "user": gh + (GH_ME if r.random() < 0.6 else "helper-bot"), "title": f"Bug {n}",
+                           "created_at": at.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        comments.append({"type": "issue_comment", "url": f"{gh}{repo}/issues/{n}#issuecomment-{n}",
+                         "issue": f"{gh}{repo}/issues/{n}", "user": gh + GH_ME, "body": "ok", "formatter": "markdown",
+                         "created_at": (at + dt.timedelta(minutes=9)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+        if not by_me:
+            reviews.append({"type": "pull_request_review", "url": f"{gh}{repo}/pull/{n}/files#pullrequestreview-{n}",
+                            "pull_request": f"{gh}{repo}/pull/{n}", "user": gh + GH_ME, "state": 40,
+                            "created_at": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            "submitted_at": (at + dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+    for m in (3, 7, 11):
+        releases.append({"type": "release", "url": f"{gh}{GH_REPOS[0]}/releases/tag/v{m}", "repository": gh + GH_REPOS[0],
+                         "user": gh + GH_ME, "name": f"v1.{m}", "tag_name": f"v1.{m}", "state": "published",
+                         "published_at": f"{YEAR}-{m:02d}-05T18:00:00Z", "created_at": f"{YEAR}-{m:02d}-05T17:00:00Z"})
+    base = "github-export/"
+    return {base + "schema.json": {"version": "1.1.0", "github_sha": "0" * 40},
+            base + "users_000001.json": users, base + "repositories_000001.json": repos,
+            base + "pull_requests_000001.json": prs, base + "issues_000001.json": issues,
+            base + "issue_comments_000001.json": comments, base + "pull_request_reviews_000001.json": reviews,
+            base + "releases_000001.json": releases}
+
+
+def github_gql(r=None, year=YEAR, many_prs=False):
+    """`gh api graphql` output for references/github-contributions.graphql."""
+    r = r or rng(43)
+    weeks, week = [], []
+    d = dt.date(year, 1, 1)
+    while d <= dt.date(year, 12, 31):
+        c = 0 if r.random() < 0.3 else int(r.expovariate(1 / 4)) + 1
+        week.append({"date": d.isoformat(), "contributionCount": c})
+        if d.weekday() == 5:
+            weeks.append({"contributionDays": week})
+            week = []
+        d += dt.timedelta(days=1)
+    if week:
+        weeks.append({"contributionDays": week})
+    total = sum(x["contributionCount"] for w in weeks for x in w["contributionDays"])
+    by_repo = [{"repository": {"nameWithOwner": n, "isPrivate": n in GH_PRIVATE,
+                               "primaryLanguage": {"name": lang}}, "contributions": {"totalCount": c}}
+               for n, lang, c in ((GH_REPOS[0], "Python", 400), (GH_REPOS[2], "Rust", 150), (GH_REPOS[1], "Shell", 50))]
+    n_prs = 130 if many_prs else 40
+    pr_nodes = []
+    for i in range(min(n_prs, 100)):
+        day = dt.date(year, 1, 1) + dt.timedelta(days=r.randrange(360))
+        at = _gh_time(r, day)
+        pr_nodes.append({"occurredAt": at.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                         "pullRequest": {"title": f"PR {i}", "merged": i % 4 != 0, "additions": 30, "deletions": 5,
+                                         "repository": {"nameWithOwner": GH_REPOS[i % 2], "isPrivate": False}}})
+    cc = {"startedAt": f"{year}-01-01T00:00:00Z", "endedAt": f"{year}-12-31T23:59:59Z",
+          "totalCommitContributions": 600, "totalIssueContributions": 12, "totalPullRequestContributions": n_prs,
+          "totalPullRequestReviewContributions": 25, "totalRepositoryContributions": 2, "restrictedContributionsCount": 150,
+          "contributionCalendar": {"totalContributions": total, "weeks": weeks},
+          "commitContributionsByRepository": by_repo,
+          "pullRequestContributions": {"totalCount": n_prs, "nodes": pr_nodes},
+          "issueContributions": {"totalCount": 12, "nodes": [
+              {"occurredAt": f"{year}-0{1 + i % 9}-1{i % 9}T10:00:00Z",
+               "issue": {"title": f"Issue {i}", "repository": {"nameWithOwner": GH_REPOS[3], "isPrivate": False}}}
+              for i in range(12)]},
+          "pullRequestReviewContributions": {"totalCount": 25, "nodes": [
+              {"occurredAt": f"{year}-0{1 + i % 9}-0{1 + i % 9}T15:00:00Z",
+               "repository": {"nameWithOwner": GH_REPOS[3], "isPrivate": False}} for i in range(25)]},
+          "repositoryContributions": {"totalCount": 2, "nodes": [
+              {"occurredAt": f"{year}-02-02T00:00:00Z", "repository": {"nameWithOwner": GH_REPOS[0], "isPrivate": False}},
+              {"occurredAt": f"{year}-06-02T00:00:00Z", "repository": {"nameWithOwner": GH_REPOS[2], "isPrivate": True}}]}}
+    return {f"github-{year}.json": {"data": {"viewer": {"login": GH_ME, "contributionsCollection": cc}}}}
+
+
+def git_history(r=None, year=YEAR, me_ratio=0.75, n=240, me=("Octo Dev", GH_EMAIL)):
+    """A fast-import stream plus the list of commits it makes: dict(at, mine, files={path: (added, deleted)}, msg)."""
+    r = r or rng(47)
+    lines, commits, sizes = [], [], {}
+    days = sorted(dt.date(year, 1, 1) + dt.timedelta(days=r.randrange(350)) for _ in range(n))
+    verbs = ["Fix", "Add", "Update", "Fixed", "Refactor", "Merge branch", "fix"]
+    for i, day in enumerate(days):
+        mine = r.random() < me_ratio
+        at = _gh_time(r, day)
+        who = me if mine else ("Other Person", "other@example.com")
+        changed = {}
+        for path, w in GH_FILES:
+            if r.random() < 0.25 * w / 3:
+                old = sizes.get(path, 0)
+                new = max(0, old + r.randrange(-min(old, 5), 12))
+                changed[path] = new
+        if not changed:
+            changed["src/app.py"] = sizes.get("src/app.py", 0) + 1
+        stats = {}
+        for path, new in changed.items():
+            old = sizes.get(path, 0)
+            stats[path] = (max(0, new - old), max(0, old - new))
+            sizes[path] = new
+        msg = f"{r.choice(verbs)} thing {i}"
+        ts = int(at.timestamp())
+        lines.append(f"commit refs/heads/main\nauthor {who[0]} <{who[1]}> {ts} +0000\ncommitter {who[0]} <{who[1]}> {ts} +0000\n"
+                     f"data {len(msg.encode())}\n{msg}\n")
+        for path, new in changed.items():
+            body = "".join(f"line {k}\n" for k in range(new))
+            lines.append(f"M 644 inline {path}\ndata {len(body.encode())}\n{body}\n")
+        commits.append({"at": at, "mine": mine, "files": stats, "msg": msg})
+    return "".join(lines), commits
+
+
+def make_git_repo(path, stream, bare=False):
+    import subprocess
+    os.makedirs(path, exist_ok=True)
+    env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", HOME=path, GIT_CONFIG_GLOBAL=os.devnull)
+    subprocess.run(["git", "init", "-q"] + (["--bare"] if bare else []) + [path], check=True, env=env)
+    subprocess.run(["git", "-C", path, "fast-import", "--quiet"], input=stream.encode(), check=True, env=env)
+    if not bare:
+        subprocess.run(["git", "-C", path, "checkout", "-q", "main"], check=True, env=env, capture_output=True)
+    return path
+
+
+def github_tar(path, r=None, with_repo=True):
+    """The export as GitHub sends it: one .tar.gz with the JSON files and bare repositories."""
+    import tarfile
+    files = github_export(r)
+    commits = []
+    with tarfile.open(path, "w:gz") as t:
+        for rel, data in files.items():
+            b = (data if isinstance(data, str) else json.dumps(data)).encode()
+            info = tarfile.TarInfo(rel.split("/", 1)[1])
+            info.size = len(b)
+            t.addfile(info, io.BytesIO(b))
+        if with_repo:
+            stream, commits = git_history(rng(53), n=60)
+            bare = make_git_repo(tempfile.mkdtemp(prefix="gh-bare-") + "/trail-app.git", stream, bare=True)
+            t.add(bare, arcname="repositories/octo-dev/trail-app.git")
+    return path, files, commits
+
+
 BUILDERS = {
     "netflix": netflix_full, "netflix_quick": netflix_quick, "youtube": youtube, "spotify": spotify, "strava": strava,
     "goodreads": goodreads, "letterboxd": letterboxd, "tinder": tinder, "hinge": hinge, "instagram": instagram,
@@ -942,6 +1115,7 @@ BUILDERS = {
     "facebook": facebook, "apple_music": apple_music, "apple_health": apple_health,
     "browser": browser, "apple_music_library": apple_music_library,
     "kindle": kindle, "garmin": garmin, "google_fit": google_fit, "slack": slack,
+    "github": github_export, "github_gql": github_gql,
 }
 
 

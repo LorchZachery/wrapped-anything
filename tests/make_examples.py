@@ -24,7 +24,7 @@ APPS = {"netflix": ("netflix", []), "youtube": ("youtube", ["--app", "youtube"])
         "apple-music": ("apple_music", ["--tz=-07:00"]), "apple-health": ("apple_health", ["--tz=-07:00"]), "browser-history": ("browser", ["--tz=-07:00"]),
         "apple-music-library": ("apple_music_library", []), "amazon": ("amazon", []), "uber": ("uber", []),
         "x": ("x", []), "reddit": ("reddit", []), "snapchat": ("snapchat", []), "telegram": ("telegram", []),
-        "facebook": ("facebook", [])}
+        "facebook": ("facebook", []), "github": ("github_gql", [])}
 ONLY = set(sys.argv[1:])
 PICK = {"heat", "top", "big", "line"}
 

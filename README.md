@@ -1,8 +1,8 @@
 # Wrapped Anything: Netflix Wrapped, Strava Wrapped, Tinder Wrapped, Instagram and TikTok Wrapped from Your Own Data
 
-An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, and one button turns the whole recap into a story video (MP4), ready for Instagram and TikTok.
+An open-source **AI agent skill** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, GitHub, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, and one button turns the whole recap into a story video (MP4), ready for Instagram and TikTok.
 
-[Guide and FAQ for each app](https://lorchlabs.com/skills/wrapped-anything) · [Tinder Wrapped](https://lorchlabs.com/wrapped/tinder-wrapped) · [Netflix Wrapped](https://lorchlabs.com/wrapped/netflix-wrapped) · [TikTok Wrapped](https://lorchlabs.com/wrapped/tiktok-wrapped)
+[Guide and FAQ for each app](https://lorchlabs.com/skills/wrapped-anything) · [Tinder Wrapped](https://lorchlabs.com/wrapped/tinder-wrapped) · [Netflix Wrapped](https://lorchlabs.com/wrapped/netflix-wrapped) · [TikTok Wrapped](https://lorchlabs.com/wrapped/tiktok-wrapped) · [GitHub Wrapped](https://lorchlabs.com/wrapped/github-wrapped)
 
 Everything runs **on your own computer** with plain Python. Nothing is uploaded, and the text of your messages is never shown, only counted.
 
@@ -39,11 +39,14 @@ Amazon: orders, items, total spent, things you bought again and again, biggest b
 ### Goodreads Wrapped and Letterboxd Wrapped
 Books read, pages, ratings, longest book, most-read authors; films logged, rewatches, highest rated, favorite decades.
 
+### GitHub Wrapped, today
+Point it at your code folder and it reads every git repo in it: commits, lines added and removed, top languages and repos, your busiest day, longest streak and favorite commit word. Add GitHub's own contribution numbers (the green squares, private work as counts, PRs and reviews) with one `gh` command, or the account export from GitHub settings. Nothing is uploaded, and `--hide-names` hides private repo names before you share.
+
 ### Spotify Wrapped for all time
 Extended streaming history gives minutes, plays, top artists and songs for any year or all time. (For deeper Spotify stats, see the dedicated spotify-all-time-stats skill.)
 
 ### My data request says up to 30 days. Can I get a recap today?
-Usually, yes. Start the full request, then make a recap now from the fastest source: Netflix's instant viewing activity, a Takeout with only YouTube history, the Apple Health export, Apple Music's Library.xml, or your browser's own history file, which gives YouTube videos, Netflix sessions and Reddit communities from Chrome, Edge, Firefox or Safari the same day. The recap says which days it covers, and you can run it again when the full download arrives. Spotify's extended history and Discord have no same-day source.
+Usually, yes. Start the full request, then make a recap now from the fastest source: Netflix's instant viewing activity, a Takeout with only YouTube history, the Apple Health export, Apple Music's Library.xml, or your browser's own history file, which gives YouTube videos, Netflix sessions and Reddit communities from Chrome, Edge, Firefox or Safari the same day. The recap says which days it covers, and you can run it again when the full download arrives. GitHub is always same day. Spotify's extended history and Discord have no same-day source.
 
 ### Can I make a Wrapped for anything else?
 Yes. Give it any app's data download: Kindle reading sessions, Garmin or Google Fit workouts, a Slack export, a coffee log. It finds the records with dates, proposes which columns mean what, and makes the cards once you confirm.
@@ -60,6 +63,7 @@ All examples are made from synthetic data in each app's real export format (the 
 | ![YouTube Wrapped example](examples/youtube-cards.png) | ![Discord Wrapped example](examples/discord-cards.png) |
 | ![Apple Health year in review example](examples/apple-health-cards.png) | ![Amazon spending recap example](examples/amazon-cards.png) |
 | ![Snapchat Wrapped example](examples/snapchat-cards.png) | ![Telegram Wrapped example](examples/telegram-cards.png) |
+| ![GitHub Wrapped example](examples/github-cards.png) | |
 
 More in [examples/](examples/).
 
