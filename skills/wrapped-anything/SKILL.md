@@ -1,11 +1,11 @@
 ---
 name: wrapped-anything
-description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, Peacock, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord and GitHub Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants stats from an export such as swipes and matches on Tinder or Hinge, or chat stats like who texts more in a WhatsApp, Telegram or Messenger chat, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History, Twitter archive, git repos or chat export, asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested scripts count everything locally, nothing is uploaded, and write 1080x1920 story cards. Message text is never shown."
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, Peacock, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord and GitHub Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants stats from an export such as swipes and matches on Tinder or Hinge, or chat stats like who texts more in a WhatsApp, Telegram or Messenger chat, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History, Twitter archive, git repos or chat export, asks how to get their data, or wants a recap today without waiting 30 days for a data request. Scripts count locally and write 1080x1920 story cards; nothing is uploaded unless the user opts in to anonymous top X% rankings."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Wrapped Anything
@@ -14,7 +14,7 @@ Turn an app's data download into a Wrapped-style recap: big numbers, top 5 lists
 
 ## Ground rules (always)
 
-- **Everything stays on the user's computer.** Don't upload exports anywhere and don't paste their contents into chat. The scripts read the zip in place.
+- **Everything stays on the user's computer.** Don't upload exports anywhere and don't paste their contents into chat. The scripts read the zip in place. The one exception is the opt-in comparison below, and only after the user says yes to exactly what it sends.
 - **Never show message text.** Dating, Instagram, WhatsApp and Discord exports contain private messages. The scripts only count them. Don't open those files to quote from them.
 - **Names of other people** (chat partners, matches) appear on cards. Before the user shares cards publicly, offer `--hide-names`. It swaps names for "Chat 1", "Person 2" and so on, and the user's own name for "You"; titles such as shows, songs and channels stay. Tell the user what is still visible before they post.
 - **Report the numbers the script printed**, including every note under "Notes" (left-out trailers or ads, partial date ranges, guessed columns). Never round differently or add numbers it didn't print.
@@ -66,6 +66,17 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "M
 ```
 
 6. If a number looks wrong (for example a whole year missing, or an unexpectedly tiny count), run `detect.py` again and explain what the export covers before the user shares anything.
+
+## How you compare (opt-in)
+
+People can see where they rank against others ("Top 3% of Bridgerton watchers", "people who love X also have Y"). This is the only feature that sends anything, so it is **off unless the user asks**, and they must see what is sent first. Works for Netflix, Peacock, Spotify, Apple Music, YouTube, YouTube Music, Strava, Goodreads, Letterboxd and TikTok, for a whole year or all time. Never for chat, dating or people apps.
+
+1. Offer it once, after the recap, in one line: "Want to see how you compare with other people? It sends a small anonymous summary; I'll show you exactly what first."
+2. If they're interested, run the same command with `--compare-preview`. It sends nothing. Show them the "what --compare would send" block word for word: the app, the year, a rounded range for their total and for each of their top 10 titles, and a random code so the same year isn't counted twice. It also adds cards with public numbers (for example Netflix's own hours per show), which need no upload.
+3. Ask: "Send this? It's added to anonymous counts and can't be removed later." **Only if they clearly say yes**, run again with `--compare`. Ask "Are you 13 or older?" first if there's any sign they might not be; don't send for anyone under 13.
+4. Report the new cards. Until enough people have shared (100 per title, 50 per app and year), the card says they're an early fan instead of a percentage. That's expected.
+
+Netflix accounts with several profiles need `--profile NAME`, so one person is compared, not a household; Kids profiles are never sent. If the server can't be reached, the recap still works and a warning says so. Details: https://lorchlabs.com/privacy#wrapped-compare. `references/baselines.json` holds the public numbers and their sources.
 
 ## Edge cases
 
