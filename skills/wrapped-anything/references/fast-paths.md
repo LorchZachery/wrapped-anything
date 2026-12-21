@@ -10,6 +10,7 @@ Most privacy downloads take days, and some say "up to 30 days". People want thei
 |---|---|---|
 | Netflix | Account > Profiles > a profile > Viewing activity > Download all (`NetflixViewingHistory.csv`) | Instant. Titles and dates only (counts, not hours). The full request with hours is up to 30 days. |
 | Goodreads | My Books > Import and export > Export library | Instant |
+| Peacock | No download. An agent with the user's signed-in browser reads each show page's progress bars (`browser-collect.md#peacock`) | Minutes. All time, no dates. NBCUniversal's privacy request takes 45 days or more. |
 | Letterboxd | Settings > Data > Export your data | Instant |
 | WhatsApp | Export chat > Without media, per chat | Instant |
 | Telegram | Telegram Desktop > Export Telegram data (JSON) | Instant, but Telegram may make a first export wait 24 hours |

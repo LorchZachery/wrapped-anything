@@ -2,10 +2,10 @@
 -> {'events', 'notes', 'facts'} and cards(events, ctx, parsed) -> list of cards. PEOPLE = True marks apps
 whose groups are people's names (hidden with --hide-names)."""
 from adapters import (amazon, apple_health, apple_music, browser, discord, facebook, generic, github, goodreads, hinge, instagram,
-                      letterboxd, netflix, reddit, snapchat, spotify, strava, telegram, tiktok, tinder, uber, whatsapp, x,
+                      letterboxd, netflix, peacock, reddit, snapchat, spotify, strava, telegram, tiktok, tinder, uber, whatsapp, x,
                       youtube, youtube_music)
 
-ALL = [netflix, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge,
+ALL = [netflix, peacock, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge,
        instagram, facebook, tiktok, snapchat, x, reddit, whatsapp, telegram, discord, amazon, uber, github, browser]
 BY_ID = {a.ID: a for a in ALL + [generic]}
 ALIASES = {"yt": "youtube", "ytmusic": "youtube_music", "youtube-music": "youtube_music", "ig": "instagram",

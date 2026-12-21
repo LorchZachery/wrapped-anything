@@ -1,11 +1,11 @@
 ---
 name: wrapped-anything
-description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord and GitHub Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants stats from an export such as swipes and matches on Tinder or Hinge, or chat stats like who texts more in a WhatsApp, Telegram or Messenger chat, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History, Twitter archive, git repos or chat export, asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested scripts count everything locally, nothing is uploaded, and write 1080x1920 story cards. Message text is never shown."
+description: "Make a Spotify Wrapped style recap for any app from its data download, as shareable story cards. Netflix, Peacock, YouTube, Spotify and Apple Music Wrapped, Strava and Apple Health year in review, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord and GitHub Wrapped, Amazon and Uber recaps, browser history, or any CSV or JSON with dates. Use when someone asks for a wrapped or year in review for an app that has none, wants stats from an export such as swipes and matches on Tinder or Hinge, or chat stats like who texts more in a WhatsApp, Telegram or Messenger chat, has a Google Takeout, Netflix history, Apple Health export.xml, iTunes Library.xml, Chrome History, Twitter archive, git repos or chat export, asks how to get their data, or wants a recap today without waiting up to 30 days for a data request. Tested scripts count everything locally, nothing is uploaded, and write 1080x1920 story cards. Message text is never shown."
 license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Wrapped Anything
@@ -30,7 +30,7 @@ Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths he
 | See what's inside a download (changes nothing) | `python3 scripts/detect.py ~/Downloads/export.zip` |
 | Make the recap (latest year) | `python3 scripts/wrapped.py ~/Downloads/export.zip` |
 | A specific year / all time / a date range | add `--year 2025`, `--all-time`, or `--from 2025-06-01 --to 2025-08-31` |
-| Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge, instagram, facebook, tiktok, snapchat, x, reddit, whatsapp, telegram, discord, amazon, uber, github, browser, generic) |
+| Only one app from a mixed export (Google Takeout) | add `--app youtube` (ids: netflix, peacock, youtube, youtube_music, spotify, apple_music, strava, apple_health, goodreads, letterboxd, tinder, hinge, instagram, facebook, tiktok, snapchat, x, reddit, whatsapp, telegram, discord, amazon, uber, github, browser, generic) |
 | Card images | the HTML page has "Save image" buttons; or add `--png-dir cards/` (needs Chrome, Chromium or Edge) or `--svg-dir cards/` |
 | Story video (9:16, for Instagram and TikTok stories) | the HTML page's **Make a story video** button records an MP4 in the browser (Chrome, Edge, Safari); or add `--video-dir videos/` for an MP4 per app (needs ffmpeg and Chrome, Chromium or Edge; `--video-format gif`, `--seconds-per-card 3`) |
 | Before sharing | add `--hide-names` (and `--no-credit` to drop the small "made with" line) |
@@ -44,7 +44,7 @@ Exit codes: 0 done; 1 bad input (the message says why and lists what it saw); 2 
 
 ## Workflow
 
-1. **No export yet?** Read `references/fast-paths.md`. Tell the user to start the full request now (it can take days or up to 30) and, if they want a recap today, give the fastest same-day source for that app: an instant export (Netflix viewing activity, Goodreads, Letterboxd, a WhatsApp chat, Apple Health), a narrowed request (Takeout with only YouTube history), Apple Music's Library.xml, or the browser history file for YouTube, Netflix and Reddit. Say what the quick source can't show, and that they can run the script again on the full download later.
+1. **No export yet?** If you can drive a browser the user is signed in to (Claude in Chrome, the desktop app's browser, another browser tool), read `references/browser-collect.md` and get the data yourself: click the instant download, start the request with the user's OK, or, for apps with no download like Peacock, read their own pages with the script in `scripts/collect/`. The user signs in; you never type passwords. Otherwise read `references/fast-paths.md`. Tell the user to start the full request now (it can take days or up to 30) and, if they want a recap today, give the fastest same-day source for that app: an instant export (Netflix viewing activity, Goodreads, Letterboxd, a WhatsApp chat, Apple Health), a narrowed request (Takeout with only YouTube history), Apple Music's Library.xml, or the browser history file for YouTube, Netflix and Reddit. Say what the quick source can't show, and that they can run the script again on the full download later.
 2. **Inspect**: `detect.py PATH`. It names the apps found, the files it will read, the record counts and the date range. If nothing is recognized, it lists the files; check `references/apps.md` for the right download (a common mistake is Instagram or TikTok in HTML format instead of JSON).
    - **An app with no adapter** (Kindle, Garmin, Google Fit, Slack, Duolingo, Bumble, anything): `detect.py` prints a **Proposed mapping**: the table it will use and which column means the date, the name, the person or group, the duration and the amount. Tell the user in plain words what will be counted ("each row is one reading session; time comes from total_reading_milliseconds"), check that the units make sense (milliseconds, centimeters), and ask them to confirm or correct it before running `wrapped.py --app generic` with any overrides. Message text is never used as a name; people's names are hidden with `--hide-names`.
 3. **Pick the period.** Default is the latest year in the data (the script skips a year that only has a few days). Ask only if the user's words don't say: "this year", "all time", "last summer".
@@ -73,6 +73,7 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "M
 - **Partial data** (a quick source, a narrowed request, Chrome's 90 days): the recap adds a "Partial data" note naming the days it covers. Report it, and call the result "your recap so far" rather than the whole year.
 - **GitHub**: three same-day sources, any mix. A folder of git repos (`wrapped.py ~/code`) gives commits, lines, languages and repos; it matches the user's git email, so pass `--me their@email` (comma-separate several) if commits are missing. For GitHub's own numbers (contribution calendar, private work as counts, PRs, reviews), have them run the `gh api graphql` command at the top of `references/github-contributions.graphql` once per year and pass the JSON. The account export (Settings > Account > Export account data) is a .tar.gz; pass it as is. Private repo names show on cards: offer `--hide-names` before they share.
 - **Browser history**: covers that browser on that computer only. Copy the `History` / `places.sqlite` / `History.db` file first. Full addresses and searches are never shown, but the top sites card names sites: tell the user before they share.
+- **Peacock**: no download exists, so `scripts/collect/peacock.js` reads the progress bars on the user's own show pages (see `references/browser-collect.md#peacock`) into `peacock-watched.csv`. No dates, so the recap is always all time; minutes are episode length times the share watched. Two versions of one show (The Office and The Office: Superfan Episodes) count as one show.
 - **Apple Music Library.xml**: all-time play counts with no date per play, so the recap is always all time (a note says so) and minutes are an estimate.
 - **Partial years**: the recap says when data starts late or stops early (for example Spotify's one-year account data, or Instagram's export that keeps only recent likes). Say so in the report.
 - **Shared Netflix accounts**: the script names the profiles it found. Use `--profile` for one person; a wrong name gets an error that lists the profiles.
@@ -93,6 +94,7 @@ Your cards: `wrapped-netflix-2026.html` (open it, swipe, tap "Save image", or "M
 
 | File | Read when |
 |---|---|
+| `references/browser-collect.md` | You can use a browser the user is signed in to: do the download or request for them, or read Peacock's pages with `scripts/collect/peacock.js` |
 | `references/fast-paths.md` | The user wants a recap today, or their data request says "up to 30 days": same-day sources per app |
 | `references/apps.md` | How to request each app's download, how long it takes, which files are read, and what each export can and can't show |
 | `references/cards.md` | What every card means and exactly how each number is counted |

@@ -44,6 +44,11 @@ def main(argv=None):
             out.append({"app": ad.ID, "label": ad.LABEL, "files": files, "records": 0, "notes": parsed["notes"]})
             rows.append([ad.LABEL, len(files), 0, "no usable records"])
             continue
+        if (parsed.get("facts") or {}).get("undated"):
+            out.append({"app": ad.ID, "label": ad.LABEL, "files": files, "records": len(ev), "first": None, "last": None,
+                        "years": [], "notes": parsed["notes"]})
+            rows.append([ad.LABEL, len(files), f"{len(ev):,}", "no dates (all time)"])
+            continue
         ats = sorted(e["at"].astimezone(tz) for e in ev)
         years = sorted({t.year for t in ats})
         out.append({"app": ad.ID, "label": ad.LABEL, "files": files, "records": len(ev),

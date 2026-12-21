@@ -1,6 +1,6 @@
 # Wrapped Anything: Netflix Wrapped, Strava Wrapped, Tinder Wrapped, Instagram and TikTok Wrapped from Your Own Data
 
-An open-source **AI agent skill for Claude, ChatGPT and Codex** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, GitHub, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, and one button turns the whole recap into a story video (MP4), ready for Instagram and TikTok.
+An open-source **AI agent skill for Claude, ChatGPT and Codex** that makes a Spotify Wrapped style recap for almost any app. Download your data from Netflix, Peacock, YouTube, Spotify, Apple Music, Strava, Apple Health, Goodreads, Letterboxd, Tinder, Hinge, Instagram, Facebook Messenger, TikTok, Snapchat, X (Twitter), Reddit, WhatsApp, Telegram, Discord, GitHub, Amazon or Uber, hand the zip to your AI assistant, and get swipeable story cards: hours watched, top shows, top channels, swipes and matches, most-messaged friends, longest streaks, your busiest hour, plus a few honest "personality" lines. Each card saves as a 1080x1920 image, and one button turns the whole recap into a story video (MP4), ready for Instagram and TikTok.
 
 [Guide and FAQ for each app](https://lorchlabs.com/skills/wrapped-anything) · [Tinder Wrapped](https://lorchlabs.com/wrapped/tinder-wrapped) · [Netflix Wrapped](https://lorchlabs.com/wrapped/netflix-wrapped) · [TikTok Wrapped](https://lorchlabs.com/wrapped/tiktok-wrapped) · [GitHub Wrapped](https://lorchlabs.com/wrapped/github-wrapped)
 
@@ -22,6 +22,9 @@ The Claude Code plugin, Claude.ai and ChatGPT steps are under [Install](#install
 
 ### Is there a Netflix Wrapped? How do I see my Netflix stats?
 Netflix doesn't make one, so this skill does. Download your viewing activity (instant) or the full data request, and get hours watched, top shows, episodes vs movies, your biggest binge, when you watch and your longest streak. Shared account? Pick one profile with `--profile`.
+
+### Is there a Peacock Wrapped?
+Peacock has no data download at all, so the skill reads your own Peacock pages instead. If your AI assistant can use a browser you're signed in to (Claude in Chrome or the Claude desktop app's browser), it opens each show you watched, reads the progress bar under every episode, and makes an all-time recap: hours watched, top shows, episodes finished, the deepest season you reached, and the episodes you bailed on. You sign in; it never sees your password, and nothing leaves your computer.
 
 ### How do I get a YouTube Wrapped or YouTube Music Wrapped on desktop, or for all time?
 From a Google Takeout of your YouTube history: videos watched, top channels, Shorts share, most rewatched, top YouTube Music artists and songs, by year or all time.
