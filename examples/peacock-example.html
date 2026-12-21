@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Your Wrapped: Peacock</title><style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0f;color:#f2f2f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+header{padding:28px 20px 8px;max-width:1100px}
+h1{font-size:clamp(28px,5vw,44px);margin:0 0 6px}
+h2{font-size:24px;margin:28px 20px 10px;max-width:1100px}
+p.lead{opacity:.75;margin:0}
+.row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 20px;-webkit-overflow-scrolling:touch}
+.card{flex:0 0 auto;width:min(86vw,340px);scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
+.card svg{width:100%;height:auto;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.45);display:block}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;min-height:44px;background:#2a2a33;color:#fff;cursor:pointer;transition:background-color .15s ease}
+button:hover{background:#3a3a46}
+button:active{background:#4a4a58}
+button:focus-visible,.row:focus-visible{outline:2px solid #9ab4ff;outline-offset:2px}
+button.primary{background:#f2f2f2;color:#0b0b0f}
+button.primary:hover{background:#ffffff}
+.nav{display:flex;align-items:center;gap:10px;padding:0 20px}
+.nav button{width:44px;padding:0;font-size:20px;line-height:1}
+.nav span{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
+@media (hover:none){.nav button{display:none}}
+progress{width:min(100%,340px);height:8px;accent-color:#9ab4ff;display:block;margin:8px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px;max-width:1100px}
+details{margin:6px 20px 24px;max-width:1060px;opacity:.85}
+details li{margin:4px 0}
+footer{padding:30px 20px 50px;opacity:.6;font-size:14px;max-width:1100px}
+a{color:#9ab4ff}
+.video{padding:4px 20px;max-width:1100px}
+.video .status{opacity:.85;font-size:15px;margin:6px 0}
+.video video{display:block;width:min(70vw,300px);border-radius:18px;margin:8px 0}
+.video p{opacity:.75;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){.row{scroll-behavior:auto}*{transition:none!important}}
+.row{scroll-behavior:smooth;overscroll-behavior-x:contain}
+</style></head><body>
+<header><h1>Your Wrapped: Peacock</h1><p class='lead'>Made on your own computer from your own data download. Nothing was uploaded. Swipe through the cards, then make a story video or save the cards you want to share.</p></header>
+<h2>Peacock · All time</h2>
+<div class='tools'><button class='primary' id='b-r-peacock' data-label='Peacock' onclick="makeVideo('r-peacock')">Make a story video</button><button onclick="saveAll('r-peacock')">Save all 10 cards as images</button></div><div class='video' id='v-r-peacock'><p class='status' role='status' aria-live='polite'></p></div>
+<div class='nav'><button aria-label='Previous card' onclick="step('r-peacock',-1)">‹</button><button aria-label='Next card' onclick="step('r-peacock',1)">›</button><span id='n-r-peacock'>1 of 10</span></div>
+<div class='row' id='r-peacock' tabindex='0' role='region' aria-label='Peacock cards' onscroll="count('r-peacock')">
+<div class='card' role='group' aria-label='Card 1 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-0" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-0" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-0)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-0)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="0" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="560" font-size="90" font-weight="700" fill="#ffffff" fill-opacity="0.8" text-anchor="start">Your</text><text x="60" y="764" font-size="150" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">All-time</text>
+<text x="60" y="936" font-size="150" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Peacock</text>
+<text x="60" y="1109" font-size="150" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Wrapped</text><text x="60" y="1312" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">All time, from the episodes your</text>
+<text x="60" y="1367" font-size="48" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">profile has watched</text><text data-swipe='1' x="60" y="1700" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.6" text-anchor="start">Swipe →</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-00-cover' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 2 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-1" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-1" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-1)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-1)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="107" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="420" font-size="64" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Hours watched</text><text x="60" y="760" font-size="230" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">49</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">100 episodes finished · 4 shows ·</text>
+<text x="60" y="938" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">2.1 days nonstop</text><text x="1000" y="1690" font-size="220" text-anchor="end">📺</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-01-hours-watched' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 3 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-2" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-2" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-2)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-2)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="213" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="330" font-size="76" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Top shows</text><text x="60" y="584" font-size="96" font-weight="900" fill="#f5c518">1</text><text x="170" y="540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Ninth Precinct</text><text x="170" y="598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">27 h</text><rect x="170" y="620" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="620" width="470" height="10" rx="5" fill="#f5c518"/><text x="60" y="834" font-size="96" font-weight="900" fill="#f5c518">2</text><text x="170" y="790" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">The Lantern House</text><text x="170" y="848" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">14 h</text><rect x="170" y="870" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="870" width="245" height="10" rx="5" fill="#f5c518"/><text x="60" y="1084" font-size="96" font-weight="900" fill="#f5c518">3</text><text x="170" y="1040" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Salt &amp; Static</text><text x="170" y="1098" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 h</text><rect x="170" y="1120" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1120" width="78" height="10" rx="5" fill="#f5c518"/><text x="60" y="1334" font-size="96" font-weight="900" fill="#f5c518">4</text><text x="170" y="1290" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Moonbase Diner</text><text x="170" y="1348" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">3 h</text><rect x="170" y="1370" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1370" width="57" height="10" rx="5" fill="#f5c518"/>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-02-top-shows' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 4 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-3" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-3" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-3)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-3)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="320" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="330" font-size="76" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Episodes finished</text><text x="60" y="584" font-size="96" font-weight="900" fill="#f5c518">1</text><text x="170" y="540" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Ninth Precinct</text><text x="170" y="598" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">67 episodes</text><rect x="170" y="620" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="620" width="850" height="10" rx="5" fill="#f5c518"/><text x="60" y="834" font-size="96" font-weight="900" fill="#f5c518">2</text><text x="170" y="790" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">The Lantern House</text><text x="170" y="848" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">19 episodes</text><rect x="170" y="870" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="870" width="241" height="10" rx="5" fill="#f5c518"/><text x="60" y="1084" font-size="96" font-weight="900" fill="#f5c518">3</text><text x="170" y="1040" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Moonbase Diner</text><text x="170" y="1098" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">9 episodes</text><rect x="170" y="1120" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1120" width="114" height="10" rx="5" fill="#f5c518"/><text x="60" y="1334" font-size="96" font-weight="900" fill="#f5c518">4</text><text x="170" y="1290" font-size="56" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Salt &amp; Static</text><text x="170" y="1348" font-size="40" font-weight="600" fill="#ffffff" fill-opacity="0.75" text-anchor="start">5 episodes</text><rect x="170" y="1370" width="850" height="10" rx="5" fill="#ffffff" fill-opacity="0.12"/><rect x="170" y="1370" width="63" height="10" rx="5" fill="#f5c518"/>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-03-episodes-finished' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 5 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-4" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-4" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-4)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-4)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="427" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="420" font-size="64" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Deepest dive</text><text x="60" y="760" font-size="198" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">Season 5</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">of Ninth Precinct</text><text x="1000" y="1690" font-size="220" text-anchor="end">🤿</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-04-deepest-dive' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 6 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-5" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-5" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-5)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-5)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="533" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="520" font-size="120" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">✦</text><text x="60" y="760" font-size="120" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Superfan</text><text x="60" y="960" font-size="66" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">55% of your Peacock time</text>
+<text x="60" y="1036" font-size="66" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">went to Ninth Precinct.</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-05-superfan' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 7 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-6" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-6" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-6)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-6)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="640" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="520" font-size="120" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">✦</text><text x="60" y="760" font-size="120" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Rewatch</text>
+<text x="60" y="898" font-size="120" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">energy</text><text x="60" y="1098" font-size="66" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">You watched Ninth</text>
+<text x="60" y="1174" font-size="66" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">Precinct in 2 versions: 67</text>
+<text x="60" y="1250" font-size="66" font-weight="700" fill="#ffffff" fill-opacity="1" text-anchor="start">episodes in all.</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-06-rewatch-energy' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 8 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-7" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-7" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-7)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-7)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="747" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="420" font-size="64" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Started and bailed</text><text x="60" y="760" font-size="230" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">8</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">episodes left before the halfway</text>
+<text x="60" y="938" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">point</text><text x="1000" y="1690" font-size="220" text-anchor="end">🚪</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-07-started-and-bailed' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 9 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-8" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-8" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-8)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-8)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="853" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="420" font-size="64" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">Longest episode</text><text x="60" y="760" font-size="230" font-weight="800" fill="#ffffff" fill-opacity="1" text-anchor="start">52 min</text><text x="60" y="880" font-size="50" font-weight="600" fill="#ffffff" fill-opacity="0.8" text-anchor="start">Salt &amp; Static: Episode 2</text><text x="1000" y="1690" font-size="220" text-anchor="end">⏱️</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-08-longest-episode' onclick='saveOne(this)'>Save image</button></div>
+<div class='card' role='group' aria-label='Card 10 of 10'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Helvetica, Arial, sans-serif">
+<defs><radialGradient id="gpeacock-alltime-9" cx="85%" cy="8%" r="75%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.55"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient>
+<radialGradient id="hpeacock-alltime-9" cx="5%" cy="100%" r="60%"><stop offset="0" stop-color="#f5c518" stop-opacity="0.30"/><stop offset="1" stop-color="#f5c518" stop-opacity="0"/></radialGradient></defs>
+<rect width="1080" height="1920" fill="#0b0b0f"/><rect width="1080" height="1920" fill="url(#gpeacock-alltime-9)"/><rect width="1080" height="1920" fill="url(#hpeacock-alltime-9)"/>
+<text x="60" y="110" font-size="40" font-weight="800" fill="#ffffff" letter-spacing="2">PEACOCK</text>
+<text x="1020" y="110" font-size="36" font-weight="600" fill="#ffffff" fill-opacity="0.7" text-anchor="end">All time</text>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="60" y="140" width="960" height="8" rx="4" fill="#f5c518"/>
+<text x="60" y="420" font-size="110" font-weight="800" fill="#f5c518" fill-opacity="1" text-anchor="start">That&#x27;s a wrap.</text><text x="60" y="640" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.7" text-anchor="start">Hours watched</text><text x="60" y="726" font-size="76" font-weight="900" fill="#ffffff" fill-opacity="1" text-anchor="start">49</text><text x="60" y="873" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.7" text-anchor="start">Deepest dive</text><text x="60" y="959" font-size="76" font-weight="900" fill="#ffffff" fill-opacity="1" text-anchor="start">Season 5</text><text x="60" y="1107" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.7" text-anchor="start">Started and bailed</text><text x="60" y="1193" font-size="76" font-weight="900" fill="#ffffff" fill-opacity="1" text-anchor="start">8</text><text x="60" y="1340" font-size="44" font-weight="700" fill="#ffffff" fill-opacity="0.7" text-anchor="start">Top shows</text><text x="60" y="1426" font-size="76" font-weight="900" fill="#ffffff" fill-opacity="1" text-anchor="start">Ninth Precinct</text>
+<text x="540" y="1860" font-size="28" font-weight="600" fill="#ffffff" fill-opacity="0.45" text-anchor="middle">made with wrapped-anything · lorchlabs.com</text>
+</svg><button data-name='peacock-09-thats-a-wrap' onclick='saveOne(this)'>Save image</button></div>
+</div>
+<details><summary>About these numbers</summary><ul><li>Ninth Precinct and Ninth Precinct: Extended Cuts are counted together as Ninth Precinct.</li><li>Peacock has no data download, so this was read from the progress bars on your own Peacock show pages. It has no dates, so the recap is all time. Minutes are each episode&#x27;s length times how much of it was watched. An episode counts as watched at 90% or more.</li><li>Peacock only marks your latest progress on each episode, so rewatching an episode counts once.</li><li>This file only has all-time totals (no date for each play), so the recap covers all time, not 2026.</li></ul></details>
+<footer>Made with the free wrapped-anything skill by Lorch Labs · <a href='https://lorchlabs.com'>lorchlabs.com</a>. Not affiliated with any of the apps shown.</footer>
+<script>
+function cardWidth(row){ var c = row.querySelector('.card'); return c ? c.getBoundingClientRect().width + 16 : 300; }
+function step(id, d){ var r = document.getElementById(id); r.scrollBy({left: d * cardWidth(r)}); }
+function count(id){
+  var r = document.getElementById(id), n = r.querySelectorAll('.card').length;
+  var i = Math.min(n, Math.round(r.scrollLeft / cardWidth(r)) + 1);
+  document.getElementById('n-' + id).textContent = i + ' of ' + n;
+}
+document.addEventListener('keydown', function(e){
+  var r = document.activeElement;
+  if (r && r.classList && r.classList.contains('row') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    e.preventDefault(); step(r.id, e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+function loadCard(svg){
+  return new Promise(function(resolve){
+    var copy = svg.cloneNode(true);
+    var hint = copy.querySelector('[data-swipe]'); if (hint) hint.remove();  // a video doesn't swipe
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ resolve(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  });
+}
+function pickType(){
+  var types = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  if (!window.MediaRecorder) return null;
+  for (var i = 0; i < types.length; i++) if (MediaRecorder.isTypeSupported(types[i])) return types[i];
+  return null;
+}
+function ease(t){ return t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3); }
+function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+// Story video: each card zooms in slowly and the next one slides up over it (a cross-fade when the
+// system asks for reduced motion). Recorded live from a canvas, so it takes as long as the video.
+function makeVideo(id){
+  var box = document.getElementById('v-' + id), btn = document.getElementById('b-' + id), label = btn.dataset.label;
+  var status = box.querySelector('.status');
+  var type = pickType();
+  var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  Array.prototype.slice.call(box.children).forEach(function(k){ if (k !== status) k.remove(); });
+  if (!type || !c.captureStream) { status.textContent = 'This browser can\'t record video. Try Chrome, Edge or Safari, or save the cards as images.'; return; }
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.disabled = true; btn.textContent = 'Making your video…';
+  var bar = el('progress'); bar.max = 100; bar.value = 0; box.appendChild(bar);
+  var stop = el('button', 'Cancel'); box.appendChild(stop);
+  var cancelled = false;
+  var svgs = document.querySelectorAll('#' + id + ' .card svg');
+  Promise.all(Array.prototype.map.call(svgs, loadCard)).then(function(imgs){
+    imgs = imgs.filter(Boolean);
+    var per = 3.0, fade = 0.45, total = imgs.length * per - (imgs.length - 1) * fade;
+    var g = c.getContext('2d');
+    var chunks = [], rec = new MediaRecorder(c.captureStream(30), {mimeType: type, videoBitsPerSecond: 8000000});
+    stop.onclick = function(){ cancelled = true; rec.stop(); };
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){
+      bar.remove(); stop.remove();
+      btn.disabled = false; btn.textContent = 'Make a story video';
+      if (cancelled) { status.textContent = 'Stopped. Nothing was saved.'; return; }
+      var mp4 = type.indexOf('mp4') >= 0, ext = mp4 ? 'mp4' : 'webm';
+      var blob = new Blob(chunks, {type: mp4 ? 'video/mp4' : 'video/webm'});
+      var name = id.replace(/^r-/, '') + '-story.' + ext, url = URL.createObjectURL(blob);
+      var mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+      status.textContent = 'Your ' + label + ' video is ready: ' + Math.floor(total) + ' seconds, 1080x1920, the size for Instagram and TikTok stories.';
+      var v = el('video'); v.src = url; v.controls = true; v.playsInline = true; v.loop = true; v.muted = true;
+      v.setAttribute('aria-label', label + ' story video'); box.appendChild(v);
+      var save = el('button', mobile ? 'Share or save video' : 'Save video', 'primary'); box.appendChild(save);
+      save.onclick = function(){
+        var f = new File([blob], name, {type: blob.type});
+        if (navigator.canShare && mobile && navigator.canShare({files: [f]})) { navigator.share({files: [f]}).catch(function(){}); return; }
+        download({blob: blob, name: name});
+      };
+      if (!mp4) box.appendChild(el('p', 'This browser made a WebM video, which Instagram may not accept. Use Safari or a recent Chrome, or run wrapped.py with --video-dir for an MP4.', 'status'));
+      save.focus();
+    };
+    function draw(img, y, s, a){
+      g.globalAlpha = a; var w = 1080 * s, h = 1920 * s;
+      g.drawImage(img, (1080 - w) / 2, y + (1920 - h) / 2, w, h); g.globalAlpha = 1;
+    }
+    var t0 = null, shown = -1;
+    function frame(now){
+      if (cancelled) return;
+      if (t0 === null) t0 = now;
+      var t = (now - t0) / 1000;
+      g.fillStyle = '#000'; g.fillRect(0, 0, 1080, 1920);
+      var stepT = per - fade, i = Math.min(imgs.length - 1, Math.floor(t / stepT));
+      var local = t - i * stepT, zoom = calm ? 0 : 0.035;
+      if (i > 0 && local < fade) {
+        var k = ease(local / fade);
+        if (calm) { draw(imgs[i - 1], 0, 1, 1); draw(imgs[i], 0, 1, k); }
+        else { draw(imgs[i - 1], -k * 240, 1 + zoom, 1); draw(imgs[i], (1 - k) * 1920, 1 + zoom * local / per, 1); }
+      } else {
+        draw(imgs[i], 0, 1 + zoom * Math.min(local, per) / per, 1);
+      }
+      bar.value = Math.min(100, 100 * t / total);
+      if (i !== shown) { shown = i; status.textContent = 'Recording ' + label + ' video: card ' + (i + 1) + ' of ' + imgs.length + '. Keep this tab open.'; }
+      if (t < total) requestAnimationFrame(frame); else rec.stop();
+    }
+    rec.start(250);
+    requestAnimationFrame(frame);
+  });
+}
+function svgToPng(svg, name){
+  return new Promise(function(resolve){
+    var s = new XMLSerializer().serializeToString(svg);
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+      c.getContext('2d').drawImage(img, 0, 0, 1080, 1920);
+      try {
+        c.toBlob(function(b){ resolve({blob: b, name: name}); }, 'image/png');
+      } catch (e) { resolve(null); }
+    };
+    img.onerror = function(){ resolve(null); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  });
+}
+function download(r){
+  var a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function saveOne(btn){
+  var svg = btn.parentNode.querySelector('svg');
+  svgToPng(svg, btn.dataset.name + '.png').then(function(r){
+    if (!r) { alert('This browser blocked the image. Take a screenshot of the card instead.'); return; }
+    if (navigator.canShare && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      var f = new File([r.blob], r.name, {type: 'image/png'});
+      if (navigator.canShare({files: [f]})) { navigator.share({files: [f]}).catch(function(){}); return; }
+    }
+    download(r);
+  });
+}
+function saveAll(id){
+  var btns = document.querySelectorAll('#' + id + ' button[data-name]');
+  var i = 0;
+  (function next(){
+    if (i >= btns.length) return;
+    var b = btns[i++];
+    svgToPng(b.parentNode.querySelector('svg'), b.dataset.name + '.png').then(function(r){ if (r) download(r); setTimeout(next, 350); });
+  })();
+}
+</script></body></html>
