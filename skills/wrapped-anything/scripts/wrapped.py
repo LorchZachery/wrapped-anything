@@ -224,7 +224,8 @@ def make_recap(adapter, src, files, args, tz, ctx):
     notes = list(src.notes) + list(parsed.get("notes") or [])
     if (parsed.get("facts") or {}).get("all_time_only") and not all_time:
         # e.g. a music library file: all-time play counts with no date per play, so a year can't be cut out
-        notes.append(f"This file only has all-time totals (no date for each play), so the recap covers all time, not {label}.")
+        if args.year or args.start:
+            notes.append(f"This file only has all-time totals (no date for each play), so the recap covers all time, not {label}.")
         start, end, label, all_time = None, None, "All time", True
     sel = R.clip(events, start, end)
     if any(not e.get("date_only") for e in events):
@@ -271,7 +272,7 @@ def make_recap(adapter, src, files, args, tz, ctx):
     headline = f"{label} {label_app} Wrapped" if not all_time else f"All-time {label_app} Wrapped"
     if args.start:
         headline = f"{label_app} Wrapped"
-    sub = f"{R.date_text(s0)} to {R.date_text(s1)}" if not only_totals else "All-time play counts from your library"
+    sub = f"{R.date_text(s0)} to {R.date_text(s1)}" if not only_totals else ((parsed.get("facts") or {}).get("sub") or "All-time play counts from your library")
     return {"app": adapter.ID, "label": label_app, "colors": adapter.COLORS, "period": label, "headline": headline,
             "sub": sub, "cards": cards, "notes": notes, "events_in_period": len(sel), "events_total": len(events),
             "data_first": first.isoformat(), "data_last": last.isoformat(), "days_covered": None if only_totals else covered, "partial": partial,

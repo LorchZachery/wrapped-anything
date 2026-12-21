@@ -5,6 +5,7 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 | App | How to request | Wait | Files read |
 |---|---|---|---|
 | Netflix (quick) | netflix.com > Account > Profiles > pick a profile > Viewing activity > Download all | Instant | `NetflixViewingHistory.csv` |
+| Peacock | No download. With the user signed in, `scripts/collect/peacock.js` reads their show pages (`references/browser-collect.md#peacock`) | Minutes | `peacock-watched.csv` |
 | Netflix (full) | netflix.com/account/getmyinfo | Up to 30 days | `CONTENT_INTERACTION/ViewingActivity.csv` |
 | YouTube, YouTube Music | takeout.google.com > Deselect all > YouTube and YouTube Music > "All YouTube data included": only history > "Multiple formats": history as JSON | Minutes to a day | `watch-history.json` (or `.html`) |
 | Spotify | Account > Privacy settings > Download your data > Extended streaming history | Up to 30 days (1-year "Account data" in about 5 days) | `Streaming_History_Audio_*.json`, `endsong_*.json`, `StreamingHistory*.json` |
@@ -34,6 +35,8 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 ## What each recap can and can't show
 
 **Netflix.** Full file: hours watched, top shows by hours, episodes vs movies, biggest binge (most episodes of one show in a day), time of day, streak, profiles. Trailers and previews (rows with a "Supplemental Video Type") are left out. Quick file: titles and dates only, so counts not hours and no time of day. Titles are split into show and episode at "Season", "Series", "Part" or "Volume".
+
+**Peacock.** Hours watched, episodes finished, top shows, shows finished, deepest season, episodes started and left early, and a rewatch line for shows watched in two versions. All time only: Peacock shows no dates, and keeps only the latest progress on each episode, so rewatches count once. Movies are left out.
 
 **YouTube / YouTube Music.** Videos watched (not minutes: the history has no watch time), top channels, Shorts share, rewatches, ads logged as watched (counted separately). Removed or private videos count but have no title. YouTube Music plays are the entries labeled "YouTube Music"; " - Topic" is stripped from artist channels. The HTML history uses the time zone abbreviation Google wrote (EST, CET...); unknown ones are read as UTC and counted in a note.
 

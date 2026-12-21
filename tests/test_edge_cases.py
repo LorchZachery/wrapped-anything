@@ -273,7 +273,7 @@ class Output(unittest.TestCase):
     def test_help_and_version(self):
         for s in ("wrapped.py", "detect.py"):
             self.assertIn("usage", run(s, "--help").stdout)
-            self.assertIn("1.4.0", run(s, "--version").stdout)
+            self.assertIn("1.5.0", run(s, "--version").stdout)
 
 
 class Scale(unittest.TestCase):
