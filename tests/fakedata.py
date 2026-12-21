@@ -1107,6 +1107,23 @@ def github_tar(path, r=None, with_repo=True):
     return path, files, commits
 
 
+def peacock(r=None):
+    """peacock-watched.csv as scripts/collect/peacock.js saves it: watch progress per episode, no dates."""
+    r = r or rng(31)
+    shows = [("Ninth Precinct", 5, 22, 0.95), ("Ninth Precinct: Extended Cuts", 3, 29, 0.8), ("The Lantern House", 3, 44, 0.7),
+             ("Moonbase Diner", 2, 21, 0.5), ("Salt & Static", 2, 51, 0.3)]
+    rows = []
+    for show, seasons, mins, reach in shows:
+        total = seasons * 10
+        last = max(1, int(total * reach))
+        for i in range(last):
+            s, e = i // 10 + 1, i % 10 + 1
+            pct = r.choice([98, 99, 100]) if r.random() > 0.08 or i == last - 1 else r.randint(2, 45)
+            rows.append([show, s, e, f"Episode {e}", mins + r.randint(-2, 2) + (20 if i == total - 1 else 0), pct, total])
+    head = ["show", "season", "episode", "episode_title", "runtime_minutes", "watched_percent", "show_episodes"]
+    return {"peacock-watched.csv": csv_text(head, rows)}
+
+
 BUILDERS = {
     "netflix": netflix_full, "netflix_quick": netflix_quick, "youtube": youtube, "spotify": spotify, "strava": strava,
     "goodreads": goodreads, "letterboxd": letterboxd, "tinder": tinder, "hinge": hinge, "instagram": instagram,
@@ -1115,7 +1132,7 @@ BUILDERS = {
     "facebook": facebook, "apple_music": apple_music, "apple_health": apple_health,
     "browser": browser, "apple_music_library": apple_music_library,
     "kindle": kindle, "garmin": garmin, "google_fit": google_fit, "slack": slack,
-    "github": github_export, "github_gql": github_gql,
+    "github": github_export, "github_gql": github_gql, "peacock": peacock,
 }
 
 
