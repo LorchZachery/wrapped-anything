@@ -4,7 +4,7 @@ An open-source **AI agent skill for Claude, ChatGPT and Codex** that makes a Spo
 
 [Guide and FAQ for each app](https://lorchlabs.com/skills/wrapped-anything) · [Tinder Wrapped](https://lorchlabs.com/wrapped/tinder-wrapped) · [Netflix Wrapped](https://lorchlabs.com/wrapped/netflix-wrapped) · [TikTok Wrapped](https://lorchlabs.com/wrapped/tiktok-wrapped) · [GitHub Wrapped](https://lorchlabs.com/wrapped/github-wrapped)
 
-Everything runs **on your own computer** with plain Python. Nothing is uploaded, and the text of your messages is never shown, only counted.
+Everything runs **on your own computer** with plain Python. Nothing is uploaded unless you choose to compare yourself with other people (below), and the text of your messages is never shown, only counted.
 
 Works with **Claude Code, Claude.ai, ChatGPT, OpenAI Codex, Cursor, GitHub Copilot, Gemini CLI** and any agent that supports the open [Agent Skills](https://agentskills.io) format. The scripts are Python 3.9+ with no dependencies.
 
@@ -152,7 +152,9 @@ Every number is a plain count or sum of the records in your export; [references/
 
 ## FAQ
 
-**Is my data uploaded anywhere?** No. The scripts read the zip on your computer and write an HTML file next to you. The HTML page loads nothing from the internet: no outside fonts, scripts, images or trackers.
+**Is my data uploaded anywhere?** No, not unless you ask to compare. The scripts read the zip on your computer and write an HTML file next to you. The HTML page loads nothing from the internet: no outside fonts, scripts, images or trackers.
+
+**How do I see if I'm in the top 1% of Bridgerton watchers?** Run with `--compare-preview` first. It sends nothing and shows exactly what comparing would send: the app, the year, a rounded range for your total and for your top 10 shows, artists or channels, and a random code so the same year isn't counted twice. If you're happy with that, run with `--compare`. The summary is added to anonymous counts at stats.lorchlabs.com (no names, accounts, dates or history, and no row about you), and you get "Top X%" cards and "people who love this also have" cards. Percentages appear once 100 people have shared a title; before that you're an early fan. Works for Netflix, Peacock, Spotify, Apple Music, YouTube, YouTube Music, Strava, Goodreads, Letterboxd and TikTok, never for chat or dating apps. Details: [lorchlabs.com/privacy](https://lorchlabs.com/privacy#wrapped-compare).
 
 **Does it read my messages?** It counts messages, words, emoji and media to make the numbers. The text itself is never printed or written to any output; the tests check this.
 

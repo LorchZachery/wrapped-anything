@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import adapters  # noqa: E402
+import compare  # noqa: E402
 import recap as R  # noqa: E402
 import render  # noqa: E402
 from wrappedkit import VERSION, Source, WrappedError, dumps, get_tz, run  # noqa: E402
@@ -68,6 +69,10 @@ def build_args(argv=None):
     ap.add_argument("--amount-col", help="generic: a number to add up (distance, price, pages...)")
     ap.add_argument("--title", help="generic: what to call the app on the cards (default from the file name)")
     ap.add_argument("--no-credit", action="store_true", help="Leave the small 'made with wrapped-anything' line off the cards and page")
+    ap.add_argument("--compare-preview", action="store_true", help="Show exactly what --compare would send (rounded totals and top 10), "
+                    "and add public-number cards. Sends nothing")
+    ap.add_argument("--compare", action="store_true", help="OPT-IN: send that small anonymous summary to stats.lorchlabs.com and add "
+                    "'how you compare' cards (top X%%). Only after the user has seen --compare-preview and said yes")
     ap.add_argument("--json", action="store_true", help="Print JSON instead of markdown")
     ap.add_argument("--version", action="version", version=f"wrapped-anything {VERSION}")
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -273,7 +278,15 @@ def make_recap(adapter, src, files, args, tz, ctx):
     if args.start:
         headline = f"{label_app} Wrapped"
     sub = f"{R.date_text(s0)} to {R.date_text(s1)}" if not only_totals else ((parsed.get("facts") or {}).get("sub") or "All-time play counts from your library")
-    return {"app": adapter.ID, "label": label_app, "colors": adapter.COLORS, "period": label, "headline": headline,
+    cmp_summary, cmp_why = None, None
+    if args.compare or args.compare_preview:
+        key = "all" if all_time else (label if label.isdigit() and not args.start else None)
+        if partial:
+            key, cmp_why = None, "Comparisons need a full year of data; this is partial."
+        if key or not cmp_why:
+            cmp_summary, cmp_why = compare.summarize(adapter.ID, sel, key)
+    extra = {"compare_summary": cmp_summary, "compare_note": cmp_why} if (args.compare or args.compare_preview) else {}
+    return {**extra, "app": adapter.ID, "label": label_app, "colors": adapter.COLORS, "period": label, "headline": headline,
             "sub": sub, "cards": cards, "notes": notes, "events_in_period": len(sel), "events_total": len(events),
             "data_first": first.isoformat(), "data_last": last.isoformat(), "days_covered": None if only_totals else covered, "partial": partial,
             "files": [f"file {i + 1}" for i in range(len(files))] if args.hide_names else files}, parsed
@@ -335,6 +348,28 @@ def main(argv=None):
         raise WrappedError("Nothing to recap. " + " ".join(errors))
     for r in recaps:
         r["notes"] = list(dict.fromkeys(r["notes"]))
+    previews = []
+    if args.compare or args.compare_preview:
+        for r in recaps:
+            sm = r.pop("compare_summary", None)
+            why = r.pop("compare_note", None)
+            if not sm:
+                r["notes"].append(f"No comparison for {r['label']}: {why}")
+                continue
+            new = compare.baseline_cards(r["app"], sm)
+            if args.compare:
+                res, err = compare.send(sm, contribute=True)
+                if err:
+                    errors.append(err)
+                else:
+                    new = compare.result_cards(r["label"], sm, res) + new
+                    r["compare"] = {"sent": compare.wire(sm), "counted": bool(res.get("counted"))}
+                    if not res.get("counted"):
+                        r["notes"].append("This computer already shared this period, so it wasn't counted again.")
+            else:
+                previews.append(compare.preview_markdown(r["label"], sm))
+                r["compare_preview"] = compare.wire(sm)
+            r["cards"].extend(new)
     outputs = {}
     title = "Your Wrapped: " + ", ".join(r["label"] for r in recaps)
     if not args.no_html:
@@ -413,6 +448,8 @@ def main(argv=None):
         print(dumps({"version": VERSION, "outputs": outputs, "warnings": errors, "recaps": recaps}))
     else:
         print(render.markdown(recaps))
+        for pv in previews:
+            print(pv + "\n")
         if outputs.get("html"):
             print(f"Wrapped page: {outputs['html']}")
         if outputs.get("svg_dir"):

@@ -9,7 +9,7 @@ SKILL_DIR = os.path.join(ROOT, "skills", "wrapped-anything")
 SKILL = os.path.join(SKILL_DIR, "SKILL.md")
 FOOTER = ("<sub>Made by Lorch Labs LLC · [lorchlabs.com](https://lorchlabs.com) · "
           "[admin@lorchlabs.com](mailto:admin@lorchlabs.com)</sub>")
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 
 
 def front():
@@ -46,7 +46,7 @@ class Links(unittest.TestCase):
         with open(SKILL, encoding="utf-8") as f:
             body = f.read()
         scripts = set(re.findall(r"scripts/([a-z_]+\.py)\b", body))
-        refs = set(re.findall(r"references/[\w-]+\.(?:md|graphql)", body))
+        refs = set(re.findall(r"references/[\w-]+\.(?:md|graphql|json)", body))
         self.assertEqual(scripts, {"detect.py", "wrapped.py"})
         for name in scripts:
             self.assertTrue(os.path.exists(os.path.join(SKILL_DIR, "scripts", name)), name)
@@ -100,7 +100,7 @@ class RepoFiles(unittest.TestCase):
     def test_standard_library_only(self):
         import ast
         import sys
-        allowed = set(sys.stdlib_module_names) | {"adapters", "recap", "render", "wrappedkit", "wrapped", "detect"}
+        allowed = set(sys.stdlib_module_names) | {"adapters", "recap", "render", "wrappedkit", "wrapped", "detect", "compare"}
         for root, _, files in os.walk(os.path.join(SKILL_DIR, "scripts")):
             for fn in files:
                 if fn.endswith(".py"):
