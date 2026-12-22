@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Wrapped Anything
@@ -23,7 +23,9 @@ Turn an app's data download into a Wrapped-style recap: big numbers, top 5 lists
 
 ## Running the scripts
 
-Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths here are relative to this skill's folder: run from there or use full paths. Every script has `--help`.
+Scripts live in `scripts/` next to this file and need only Python 3.9+. Paths here are relative to this skill's folder: run from there or use full paths. Every script has `--help`. On Windows, use `py` (or `python`) if `python3` isn't found.
+
+**The user didn't say where the file is?** Don't ask for a path. Run `detect.py` with no file (or `find_files.py`, with a folder to look in another place): it lists the likely files in Downloads, Desktop and Documents, newest first, with the next command. Name the one you are about to use, so the user can say if it's the wrong one. It reads only file names and the names inside zips.
 
 | Step | Run |
 |---|---|

@@ -18,11 +18,14 @@ from wrappedkit import VERSION, Source, WrappedError, dumps, get_tz, md_table, r
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog=__doc__.split("\n\n", 1)[1])
-    ap.add_argument("paths", nargs="+", help="The export: a .zip, an unzipped folder, or files from it")
+    ap.add_argument("paths", nargs="*", help="The export: a .zip, an unzipped folder, or files from it")
     ap.add_argument("--tz", default="local", help="Time zone for dates (default this computer's)")
     ap.add_argument("--json", action="store_true", help="JSON output")
     ap.add_argument("--version", action="version", version=f"wrapped-anything {VERSION}")
     a = ap.parse_args(argv)
+    if not a.paths:
+        import find_files
+        return find_files.main(["--json"] if a.json else [])
     tz = get_tz(a.tz)
     src = Source(a.paths)
     rows, out = [], []
@@ -118,4 +121,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdout, sys.stderr):  # Windows pipes default to cp1252, which can't print emoji
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     run(main)

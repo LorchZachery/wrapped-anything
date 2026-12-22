@@ -9,7 +9,7 @@ SKILL_DIR = os.path.join(ROOT, "skills", "wrapped-anything")
 SKILL = os.path.join(SKILL_DIR, "SKILL.md")
 FOOTER = ("<sub>Made by Lorch Labs LLC · [lorchlabs.com](https://lorchlabs.com) · "
           "[admin@lorchlabs.com](mailto:admin@lorchlabs.com)</sub>")
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 
 
 def front():
@@ -100,7 +100,7 @@ class RepoFiles(unittest.TestCase):
     def test_standard_library_only(self):
         import ast
         import sys
-        allowed = set(sys.stdlib_module_names) | {"adapters", "recap", "render", "wrappedkit", "wrapped", "detect", "compare"}
+        allowed = set(sys.stdlib_module_names) | {"adapters", "recap", "render", "wrappedkit", "wrapped", "detect", "compare", "find_files"}
         for root, _, files in os.walk(os.path.join(SKILL_DIR, "scripts")):
             for fn in files:
                 if fn.endswith(".py"):
