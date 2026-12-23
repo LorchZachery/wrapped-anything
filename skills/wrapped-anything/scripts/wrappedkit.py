@@ -26,7 +26,7 @@ import tarfile
 import tempfile
 import zipfile
 
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 UTC = dt.timezone.utc
 MAX_NESTED_ZIP_BYTES = 4 * 1024 ** 3
 MAX_TAR_MEMBER_BYTES = 256 * 1024 ** 2

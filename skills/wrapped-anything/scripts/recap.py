@@ -325,7 +325,7 @@ def generic_cards(ev, theme):
     d, v = biggest_day(ev, w)
     if d and (secs or v >= 2):
         cards.append(big("Biggest day", day_text(d), (hours_text(v) if secs else plural(v, unit, units)) + tie_text(ev, v, w)))
-    labels = time_personality(ev, theme.get("activity", "activity"), w) if len(ev) >= 20 else []
+    labels = time_personality(ev, theme.get("noun") or theme.get("activity", "activity"), w) if len(ev) >= 20 else []
     if ph is not None and len(ev) >= 20:
         labels.append(("Peak hour", f"you {theme.get('verb_base', 'are most active')} most around {hour_text(ph)}."))
     for name, text in labels:

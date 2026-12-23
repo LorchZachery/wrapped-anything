@@ -451,8 +451,8 @@ function saveAll(id){
 def html_page(recaps, title):
     parts = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
              f"<title>{esc(title)}</title><style>{PAGE_CSS}</style></head><body>",
-             f"<header><h1>{esc(title)}</h1><p class='lead'>Made on your own computer from your own data download. "
-             f"Nothing was uploaded. Swipe through the cards, then make a story video or save the cards you want to share.</p></header>"]
+             f"<header><h1>{esc(title)}</h1><p class='lead'>Made from your own data. "
+             f"Swipe through the cards, then make a story video or save the cards you want to share.</p></header>"]
     for r in recaps:
         sid = "r-" + r["app"]
         parts.append(f"<h2>{esc(r['label'])} · {esc(r['period'])}</h2>")

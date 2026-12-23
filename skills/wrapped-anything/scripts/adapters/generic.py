@@ -334,6 +334,7 @@ def cards(ev, ctx, parsed):
     units = (unit[:-1] + "ies" if unit.endswith("y") and unit[-2:-1] not in "aeiou" else unit + ("es" if unit.endswith(("s", "sh", "ch", "x")) else "s")) if unit else ""
     theme = {"verb": "logged", "unit": unit or "entry", "units": units or "entries",
              "activity": f"on {units}" if units else "logging entries",
+             "noun": f"{unit} activity" if unit else "entry activity",
              "group_label": f"Top {gname}", "title_label": f"Top {tname}", "verb_base": "log things",
              "unique_label": f"Different {gname}", "no_groups": not c.get("group"), "no_titles": not c.get("title"),
              "emoji": "✨"}

@@ -104,7 +104,7 @@ def pick_adapters(src, args):
             wanted.append(a)
     found = []
     for a in (wanted or adapters.ALL):
-        files = a.detect(src)
+        files = a.detect(src) or (a.detect_asked(src) if wanted and hasattr(a, "detect_asked") else [])
         if files:
             found.append((a, files))
         elif wanted and a.ID != "generic":

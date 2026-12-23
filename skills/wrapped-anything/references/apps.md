@@ -10,6 +10,7 @@ Menus move; if a step doesn't match, search the app's help center for "download 
 | YouTube, YouTube Music | takeout.google.com > Deselect all > YouTube and YouTube Music > "All YouTube data included": only history > "Multiple formats": history as JSON | Minutes to a day | `watch-history.json` (or `.html`) |
 | Spotify | Account > Privacy settings > Download your data > Extended streaming history | Up to 30 days (1-year "Account data" in about 5 days) | `Streaming_History_Audio_*.json`, `endsong_*.json`, `StreamingHistory*.json` |
 | Strava | strava.com > Settings > My Account > Download or Delete Your Account > Request your archive | Hours | `activities.csv` |
+| Garmin, ski days (`--app ski`) | garmin.com > Account > Data Management > Export your data | Up to 48 hours | `*_summarizedActivities.json`, FIT files in `UploadedFiles_*.zip` |
 | Goodreads | My Books > Import and export > Export library | Instant | `goodreads_library_export.csv` |
 | Letterboxd | Settings > Data > Export your data | Instant | `diary.csv` (else `watched.csv`) |
 | Tinder | account.gotinder.com/data (sign in, request) | 1 to 3 days | `data.json` / `tinder.json` |
@@ -83,6 +84,8 @@ Apple Music's Library.xml (Music > File > Library > Export Library) has only all
 
 **Browser history.** Pages visited, top 5 sites, YouTube videos opened (titles from the page title), Shorts, most rewatched videos, Netflix viewing sessions (Netflix pages don't name the title), Reddit communities visited, time of day and pages by month. A reload of the same page within 30 minutes counts once. Search engines, sign-in pages and local addresses are left out. Full addresses, search terms and other page titles are never shown. Only this browser on this computer, except Safari, which also holds pages from your iPhone and iPad when Safari syncs through iCloud (the recap says so). Pages that only redirected (sign-in hops) or failed to load are left out in Safari. Chrome keeps about 90 days, so the recap says which days it covers.
 
+**Ski (Garmin).** Ski and snowboard days: vertical, top speed, mountains, biggest day, runs and longest run (runs need the original FIT files), earliest start. Only with `--app ski`. Vertical is Garmin's elevation loss. See `generic.md#ski`.
+
 ## Not supported (yet)
 
-Bumble (export format not documented publicly), Garmin, Google Fit, Pinterest, Duolingo, Steam (no export file), Kindle, Uber Eats order details. If such a download contains a CSV or a JSON list with dates, `--app generic` still makes a recap.
+Bumble (export format not documented publicly), Garmin (except ski days), Google Fit, Pinterest, Duolingo, Steam (no export file), Kindle, Uber Eats order details. If such a download contains a CSV or a JSON list with dates, `--app generic` still makes a recap.
