@@ -104,7 +104,7 @@ def pick_adapters(src, args):
             wanted.append(a)
     found = []
     for a in (wanted or adapters.ALL):
-        files = a.detect(src)
+        files = a.detect(src) or (a.detect_asked(src) if wanted and hasattr(a, "detect_asked") else [])
         if files:
             found.append((a, files))
         elif wanted and a.ID != "generic":
@@ -206,6 +206,10 @@ def make_recap(adapter, src, files, args, tz, ctx):
                f"Times are shown in {tz_label(tz)}" + (" (this computer's time zone; pass --tz to change it)." if auto else "."))
     if not events:
         return None, parsed
+    own = [bool(e["extra"].get("own_clock")) for e in events]
+    if any(own):
+        tz_note = ("Times are local to each place, as the device recorded them." if all(own) else
+                   f"Times are local to each place where the device recorded that. {tz_note}")
     events.sort(key=lambda e: e["at"])
     if args.hide_names:
         me = (parsed.get("facts") or {}).get("me") or args.me
@@ -235,7 +239,7 @@ def make_recap(adapter, src, files, args, tz, ctx):
     sel = R.clip(events, start, end)
     if any(not e.get("date_only") for e in events):
         notes.append(tz_note)
-        if auto and not offsets and (events[0]["at"].utcoffset() or dt.timedelta(0)) == dt.timedelta(0):
+        if auto and not offsets and not all(own) and (events[0]["at"].utcoffset() or dt.timedelta(0)) == dt.timedelta(0):
             notes.append("This computer is set to UTC (common on cloud machines). If you live elsewhere, run again with "
                          "--tz and your zone (for example --tz America/Denver): hours, days and streaks all shift.")
     first, last = events[0]["at"].date(), events[-1]["at"].date()

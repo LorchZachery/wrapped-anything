@@ -32,6 +32,9 @@ From a Google Takeout of your YouTube history: videos watched, top channels, Sho
 ### Is there a free Strava Wrapped or Strava year in review?
 From Strava's account archive: activities, moving time, distance, climbing in Everests, your sports, longest effort, kudos and streaks. No subscription needed.
 
+### Is there a Garmin ski Wrapped or ski season recap?
+Yes. Give it your Garmin data export and ask for a ski Wrapped: days on snow, vertical in Everests, top speed, your mountains, biggest day, longest run and time spent on lifts, for a year or one winter. Skiing and snowboarding both work.
+
 ### Tinder Wrapped and Hinge Wrapped
 Tinder: app opens, swipes, right-swipe rate, matches, match rate, messages and your best day. Hinge: likes sent and how many had a comment, matches and who liked first, how fast you message after a match, matches you never messaged, and "We Met" dates.
 
@@ -135,6 +138,7 @@ Download your data (the skill tells you how for each app and how long it takes),
 - "Tinder Wrapped for all time from data.json."
 - "Make a Wrapped of my group chat with the guys" (with the exported WhatsApp chat).
 - "Strava year in review in miles."
+- "Make a Wrapped of my ski season from my Garmin export."
 - "How much did I spend on Amazon in 2026?" (with the Your Orders download)
 - "Apple Health year in review from my export.zip."
 - "My Spotify data takes 30 days. What can I make today?"

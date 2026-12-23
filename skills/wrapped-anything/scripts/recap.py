@@ -325,7 +325,7 @@ def generic_cards(ev, theme):
     d, v = biggest_day(ev, w)
     if d and (secs or v >= 2):
         cards.append(big("Biggest day", day_text(d), (hours_text(v) if secs else plural(v, unit, units)) + tie_text(ev, v, w)))
-    labels = time_personality(ev, theme.get("activity", "activity"), w) if len(ev) >= 20 else []
+    labels = time_personality(ev, theme.get("noun") or theme.get("activity", "activity"), w) if len(ev) >= 20 else []
     if ph is not None and len(ev) >= 20:
         labels.append(("Peak hour", f"you {theme.get('verb_base', 'are most active')} most around {hour_text(ph)}."))
     for name, text in labels:
@@ -363,8 +363,11 @@ def clip(ev, start=None, end=None):
 
 def localize(ev, tz, keep_offsets=False):
     """Move events to tz. With keep_offsets, an event stamped with a fixed non-UTC offset in the
-    export (like YouTube's 'MST' stamps) keeps its own clock time."""
+    export (like YouTube's 'MST' stamps) keeps its own clock time. An event whose extra has own_clock
+    (a ski day, on the mountain's time) always keeps it, whatever tz is."""
     for e in ev:
+        if e["extra"].get("own_clock"):
+            continue
         if e.get("date_only"):
             a = e["at"]
             e["at"] = dt.datetime(a.year, a.month, a.day, 12, 0, tzinfo=tz)
@@ -382,7 +385,7 @@ def own_offsets(ev, tz=None):
     as local (stamped with tz) are not the export's own."""
     seen = set()
     for e in ev:
-        if e.get("date_only") or e["at"].tzinfo is tz:
+        if e.get("date_only") or e["at"].tzinfo is tz or e["extra"].get("own_clock"):
             continue
         off = e["at"].utcoffset() if e["at"].tzinfo else None
         if off not in (None, dt.timedelta(0)):

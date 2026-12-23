@@ -42,3 +42,43 @@ python3 scripts/wrapped.py garmin.zip --app generic --title "Garmin" --unit work
 python3 scripts/wrapped.py slack-export.zip --app generic --title "Slack" --unit message --hide-names
 python3 scripts/wrapped.py coffee-log.csv --app generic --title "Coffee"
 ```
+
+## Ski
+
+A ski or snowboard season from a Garmin watch, with cards for days, vertical, top speed, mountains, biggest day and longest run. Ask for it with `--app ski`: the same export holds every other sport, so it is never picked by itself.
+
+### From Garmin's export
+
+```bash
+python3 scripts/wrapped.py garmin-export.zip --app ski --units mi --tz America/Denver
+```
+
+Give it the whole zip, or any of these files from it, together:
+
+- `DI_CONNECT/DI-Connect-Fitness/*_summarizedActivities.json`: every ski day with vertical, top speed and resort. Small. Enough for a recap without run counts.
+- `DI_CONNECT/DI-Connect-Uploaded-Files/UploadedFiles_*.zip`: the original recordings, which add the runs. Large.
+
+**Too big to attach?** Claude's chat takes files up to 30 MB. On an iPhone: open the zip in the Files app (a tap unzips it), then attach the `summarizedActivities.json` file, plus any `UploadedFiles` zip that is under the limit.
+
+Backcountry days show as "Backcountry", not the exact spot. Cross-country, indoor and water skiing are left out. Distance is left out on purpose, because watches add the lift rides to it.
+
+### From a connector
+
+Watches record one lap per run, so write **one row per lap** to `ski-runs.csv`:
+
+```csv
+start,place,descent_m,top_speed_mps
+2026-01-10T17:09:09Z,Pine Peak,600,15.0
+```
+
+- `start`: the lap's start time. Best with the mountain's own UTC offset (`2026-02-11T09:04:16+01:00`), so a trip abroad shows the right hours. Keep the `Z` if you only have UTC; `--tz` then applies to every row.
+- `place`: the resort from the activity name, without the word "Ski". For backcountry days write `Backcountry`, not the exact spot.
+- `descent_m` and `top_speed_mps`: meters and meters per second, copied from the lap.
+- `lift_s` (optional column): seconds on the lift in that lap, from the watch's `ski_lift_split` splits. Leave it empty when unknown, and always for backcountry days.
+- Copy every lap: the first one, even a climb, is when you set out. Lift-only laps and climbs (under 50 m of descent) are left out by the script.
+
+In the freddy connector, find ski days with `activity_activityType` (RESORT_SKIING, BACKCOUNTRY_SKIING, SNOWBOARDING and similar), then query `activityFile_messages` with `include_raw`, one call per ski day, and use `startTime`, `totalDescent` and `enhancedMaxSpeed` of each entry in `laps`. Other connectors name these differently.
+
+### Which dates
+
+The default is the latest calendar year. For one winter use `--from 2025-11-01 --to 2026-05-31`; for everything, `--all-time`.
