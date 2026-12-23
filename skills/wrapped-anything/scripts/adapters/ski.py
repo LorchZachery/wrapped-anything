@@ -2,7 +2,8 @@
 
 - Garmin's account export (only when asked for with --app ski, because the same zip also holds every other
   sport): DI-Connect-Fitness/*summarizedActivities*.json has one row per ski day (elevation in cm, speed in
-  cm/ms, times in epoch ms), and the original FIT files in DI-Connect-Uploaded-Files/*.zip have one lap per run.
+  cm/ms, times in epoch ms), and the original FIT files in DI-Connect-Uploaded-Files/*.zip have one lap per run
+  and one split per lift ride.
 - ski-runs.csv (start, place, descent_m, top_speed_mps), one row per lap, which the agent writes when the laps
   come from a connector instead of a file. See references/generic.md#ski.
 """
@@ -18,6 +19,8 @@ LABEL = "Ski"
 COLORS = ("#38bdf8", "#0b1b33")
 EVEREST_M = 8849
 MIN_DESCENT_M = 50  # a lap below this is a lift on its own, a pause or a climb
+MIN_LIFT_M = 20  # a "lift" split that climbs less is the watch guessing while you stand around
+LIFT_SPLIT = 28  # split_type ski_lift_split
 NEEDED = {"start", "place", "descent_m"}
 ACTIVITIES = r"summarizedactivities[^/]*\.json$"
 SNOW = re.compile(r"ski|snowboard", re.I)
@@ -96,17 +99,34 @@ def _created(src, f):
 
 
 def _read_fit(data):
-    """(start, is backcountry, laps) of a downhill ski or snowboard file, else None."""
-    ses, laps = None, []
-    for num, v in _fit_messages(data, {18: (2, 5, 6), 19: (2, 14, 22, 111, 113, 114)}):
+    """(start, is backcountry, laps, lifts, UTC offset) of a downhill ski or snowboard file, else None.
+    lifts is None when the watch logged no lift or run splits."""
+    ses, laps, rides, has_splits, offset = None, [], [], False, None
+    for num, v in _fit_messages(data, {18: (2, 5, 6, 7), 19: (2, 14, 22, 111, 113, 114), 34: (5, 253), 312: (0, 2, 13)}):
         if num == 18:
             ses = ses or v
+        elif num == 34:
+            if 5 in v and 253 in v:
+                offset = _offset(v[5] - v[253])
+        elif num == 312:
+            if v.get(0) in (LIFT_SPLIT, LIFT_SPLIT + 1):
+                has_splits = True
+            if v.get(0) == LIFT_SPLIT and v.get(13, 0) >= MIN_LIFT_M:
+                rides.append(v.get(2, 0) / 1000)
         elif 2 in v:
             laps.append({"at": _when(v[2]), "down": v.get(22, 0), "speed": v.get(111, v.get(14, 0)) / 1000,
                          "range": (v[114] - v[113]) / 5 if 113 in v and 114 in v else None})
     if not ses or ses.get(5) not in (13, 14) or ses.get(6) == 25 or 2 not in ses:  # alpine skiing, snowboarding; not indoor
         return None
-    return _when(ses[2]), ses.get(6) == 37, laps
+    back = ses.get(6) == 37
+    lifts = {"lift_s": sum(rides), "rides": len(rides), "out_s": ses.get(7, 0) / 1000} if has_splits and not back else None
+    return _when(ses[2]), back, laps, lifts, offset
+
+
+def _offset(seconds):
+    """A time zone from local minus UTC seconds, or None when that isn't a real UTC offset."""
+    s = round(seconds / 900) * 900
+    return dt.timezone(dt.timedelta(seconds=s)) if abs(s) <= 14 * 3600 else None
 
 
 def _one_run_per_lap(laps):
@@ -134,7 +154,9 @@ def _garmin_days(src, files):
                 kind = str(a.get("activityType") or "")
                 ms = to_float(a.get("startTimeGmt") or a.get("beginTimestamp"))
                 if ms and SNOW.search(kind) and not NOT_DOWNHILL.search(kind):
+                    local = to_float(a.get("startTimeLocal"))
                     days[a.get("activityId") or ms] = {
+                        "tz": _offset((local - ms) / 1000) if local else None,
                         "at": dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc), "place": _place(a),
                         "down": (to_float(a.get("elevationLoss")) or 0) / 100, "speed": (to_float(a.get("maxSpeed")) or 0) * 10}
     return list(days.values())
@@ -158,21 +180,34 @@ def _parse_garmin(src, files, notes):
             continue
         if not got:
             continue
-        start, back, laps = got
+        start, back, laps, lifts, offset = got
         day = next((d for d in days if abs((start - d["at"]).total_seconds()) < 120), None)
         if day is None:
             day = {"at": start, "place": "Backcountry" if back else "", "down": sum(x["down"] for x in laps),
                    "speed": max([x["speed"] for x in laps] or [0])}
             days.append(day)
+        day["tz"] = day.get("tz") or offset
+        day["lifts"] = None if day["place"] == "Backcountry" else lifts  # skinning up is not a lift
         if _one_run_per_lap(laps):
             day["laps"] = [x for x in laps if x["down"] >= MIN_DESCENT_M]
     events, whole = [], 0
     for d in days:
+        day_ev = []
         if d.get("laps"):
-            events += [_run(x["at"], d["place"], x["down"], x["speed"]) for x in d["laps"]]
+            day_ev = [_run(x["at"], d["place"], x["down"], x["speed"]) for x in d["laps"]]
         elif d["down"] >= MIN_DESCENT_M:
             whole += 1
-            events.append(_run(d["at"], d["place"], d["down"], d["speed"], whole=True))
+            day_ev = [_run(d["at"], d["place"], d["down"], d["speed"], whole=True)]
+        if day_ev:
+            # facts about the whole outing travel on its first event, so a date range keeps or drops them together
+            first = min(day_ev, key=lambda e: e["at"])
+            first["extra"]["before_s"] = max(0, (first["at"] - d["at"]).total_seconds())
+            first["extra"].update(d.get("lifts") or {})
+        for e in day_ev:
+            if d.get("tz"):
+                e["at"] = e["at"].astimezone(d["tz"])
+                e["extra"]["own_clock"] = True
+        events += day_ev
     if whole:
         notes.append(f"{R.plural(whole, 'ski day')} had daily totals only, so the runs on {'it' if whole == 1 else 'them'} "
                      "can't be counted. Runs come from the original FIT files (DI-Connect-Uploaded-Files in the full export).")
@@ -189,6 +224,7 @@ def _run(at, place, down, speed, whole=False):
 
 def _parse_csv(src, files, ctx, notes):
     events, bad, small = [], 0, 0
+    outings = {}  # (day, place) -> first lap of any kind, lift seconds, lift rides
     for f in files:
         for r in dict_rows(src.read_csv(f))[1]:
             r = {k.lower(): v for k, v in r.items()}
@@ -196,10 +232,27 @@ def _parse_csv(src, files, ctx, notes):
             down = to_float(r.get("descent_m"))
             if not at or down is None:
                 bad += 1
-            elif down < MIN_DESCENT_M:
+                continue
+            place = clean(r.get("place"))
+            o = outings.setdefault((at.date(), place), {"at": at, "lift_s": 0, "rides": 0, "known": False})
+            o["at"] = min(o["at"], at)
+            lift = to_float(r.get("lift_s"))
+            if lift is not None and place != "Backcountry":
+                o["known"] = True
+                o["lift_s"] += lift
+                o["rides"] += lift > 0
+            if down < MIN_DESCENT_M:
                 small += 1
             else:
-                events.append(_run(at, r.get("place"), down, to_float(r.get("top_speed_mps"))))
+                e = _run(at, place, down, to_float(r.get("top_speed_mps")))
+                e["extra"]["own_clock"] = at.utcoffset() not in (None, dt.timedelta(0)) and at.tzinfo is not ctx["tz"]
+                events.append(e)
+                o["first"] = min(o.get("first") or e, e, key=lambda x: x["at"])
+    for o in outings.values():
+        if o.get("first"):
+            o["first"]["extra"]["before_s"] = (o["first"]["at"] - o["at"]).total_seconds()
+            if o["known"]:
+                o["first"]["extra"].update({"lift_s": o["lift_s"], "rides": o["rides"], "out_s": 0})
     if small:
         notes.append(f"{R.plural(small, 'lap')} with under {MIN_DESCENT_M} m of descent (lifts, pauses, climbs) not counted as runs.")
     if bad:
@@ -215,6 +268,9 @@ def parse(src, files, ctx):
         raise WrappedError("No downhill ski or snowboard runs found in that data. " + " ".join(notes))
     if any(e["kind"] == "run" for e in events):
         notes.append("A run is one watch lap with at least 50 m of descent.")
+    if any(e["extra"].get("lift_s") for e in events):
+        notes.append("Time on lifts is what the watch logged at resorts. It can include a line or a change of lifts, and "
+                     "back-to-back lifts can count as one ride. Backcountry days have none.")
     return {"events": events, "notes": notes, "facts": {}}
 
 
@@ -257,6 +313,16 @@ def cards(ev, ctx, parsed):
     if len(laps) > 1:
         far = max(laps, key=down)
         cs.append(R.big("Longest run", height(down(far)), where(far), "🎿"))
+    lifts = [e["extra"] for e in ev if "lift_s" in e["extra"]]
+    on_lift, out = sum(x["lift_s"] for x in lifts), sum(x["out_s"] for x in lifts)
+    if on_lift >= 60:
+        with_lifts = {e["at"].date() for e in ev if "lift_s" in e["extra"]}
+        resort = {e["at"].date() for e in ev if e["group"] != "Backcountry"}
+        h, m = divmod(round(on_lift / 60), 60)
+        cs.append(R.big("Time on lifts", f"{h} hr {m} min" if h else f"{m} min",
+                        join(R.plural(sum(x["rides"] for x in lifts), "ride"),
+                             f"{100 * on_lift / out:.0f}% of your resort time" if out else "",
+                             f"on {len(with_lifts)} of {len(resort)} resort days" if len(with_lifts) < len(resort) else ""), "🚡"))
     if 2 <= len(days) <= 8:
         per = [sum(down(e) for e in ev if e["at"].date() == x) for x in days]
         cs.append(R.bars("Vertical by day", [f"{R.MONTHS[x.month - 1]} {x.day}" for x in days], per, [height(x) for x in per]))
@@ -268,8 +334,10 @@ def cards(ev, ctx, parsed):
         cs.append(R.big("Longest streak", R.plural(s[0], "day"), f"in a row, {R.day_text(s[1])} to {R.day_text(s[2])}", "🔥"))
     timed = [e for e in ev if not e.get("date_only")]
     if timed:
-        first = min(timed, key=lambda e: (e["at"].hour, e["at"].minute))
-        t = first["at"]
+        # when you set out, not when the first descent began: on a skin-up day those are hours apart
+        out_at = {id(e): e["at"] - dt.timedelta(seconds=e["extra"].get("before_s", 0)) for e in timed}
+        first = min(timed, key=lambda e: (out_at[id(e)].hour, out_at[id(e)].minute))
+        t = out_at[id(first)]
         cs.append(R.line("Earliest start", f"{t.hour % 12 or 12}:{t.minute:02d} {'am' if t.hour < 12 else 'pm'}, {where(first)}."))
     if ctx.get("all_time"):
         y = R.years_card(ev, {}, down)

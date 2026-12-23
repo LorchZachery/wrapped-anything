@@ -84,7 +84,7 @@ Apple Music's Library.xml (Music > File > Library > Export Library) has only all
 
 **Browser history.** Pages visited, top 5 sites, YouTube videos opened (titles from the page title), Shorts, most rewatched videos, Netflix viewing sessions (Netflix pages don't name the title), Reddit communities visited, time of day and pages by month. A reload of the same page within 30 minutes counts once. Search engines, sign-in pages and local addresses are left out. Full addresses, search terms and other page titles are never shown. Only this browser on this computer, except Safari, which also holds pages from your iPhone and iPad when Safari syncs through iCloud (the recap says so). Pages that only redirected (sign-in hops) or failed to load are left out in Safari. Chrome keeps about 90 days, so the recap says which days it covers.
 
-**Ski (Garmin).** Ski and snowboard days: vertical, top speed, mountains, biggest day, runs and longest run (runs need the original FIT files), earliest start. Only with `--app ski`. Vertical is Garmin's elevation loss. See `generic.md#ski`.
+**Ski (Garmin).** Ski and snowboard days: vertical, top speed, mountains, biggest day, runs, longest run and time on lifts (these need the original FIT files), earliest start. Times are local to each mountain. Only with `--app ski`. Vertical is Garmin's elevation loss. See `generic.md#ski`.
 
 ## Not supported (yet)
 

@@ -24,8 +24,9 @@ def at(*a):
     return dt.datetime(*a, tzinfo=dt.timezone.utc)
 
 
-def fit(start, laps, sport=13, sub=0):
-    """A FIT file. laps: (minutes after start, descent m, m/s, low altitude, high altitude)."""
+def fit(start, laps, sport=13, sub=0, splits=(), hours=None):
+    """A FIT file. laps: (minutes after start, descent m, m/s, low altitude, high altitude).
+    splits: (split type, seconds, ascent m). hours: UTC offset stored in the file."""
     t0 = int((start - FIT0).total_seconds())
 
     def define(local, num, fields):
@@ -36,7 +37,12 @@ def fit(start, laps, sport=13, sub=0):
     body += define(2, 19, [(2, 4), (22, 2), (111, 4), (113, 4), (114, 4)])
     for m, down, v, lo, hi in laps:
         body += bytes([2]) + struct.pack("<IHIII", t0 + m * 60, down, int(v * 1000), (lo + 500) * 5, (hi + 500) * 5)
-    body += define(3, 18, [(2, 4), (5, 1), (6, 1)]) + bytes([3]) + struct.pack("<IBB", t0, sport, sub)
+    if splits:
+        body += define(4, 312, [(0, 1), (2, 4), (13, 2)])
+        body += b"".join(bytes([4]) + struct.pack("<BIH", k, s * 1000, up) for k, s, up in splits)
+    if hours is not None:
+        body += define(5, 34, [(253, 4), (5, 4)]) + bytes([5]) + struct.pack("<II", t0, t0 + int(hours * 3600))
+    body += define(3, 18, [(2, 4), (5, 1), (6, 1), (7, 4)]) + bytes([3]) + struct.pack("<IBBI", t0, sport, sub, 7200 * 1000)
     return struct.pack("<BBHI4sH", 14, 0x20, 2132, len(body), b".FIT", 0) + body + b"\0\0"
 
 
@@ -110,6 +116,46 @@ class GarminExport(unittest.TestCase):
         c, notes, _ = self.cards(export(ACTS[:1], [FITS[0][:60] + b"\x07" * 40]))
         self.assertEqual(c["Days on snow"]["value"], "1 day")
 
+    def test_each_day_keeps_its_own_local_time(self):
+        alps = at(2026, 2, 11, 8, 4)  # 9:04 in the Alps, 1:04 am in Denver
+        home = at(2026, 1, 10, 17)  # 10:00 in Denver
+        fits = [fit(alps, [(0, 500, 14, 2000, 2500)]), fit(home, [(0, 500, 14, 2000, 2500)])]
+        acts = [activity(1, alps, "resort_skiing", "Alp Ski", 500, 14, startTimeLocal=(alps.timestamp() + 3600) * 1000),
+                activity(2, home, "resort_skiing", "Pine Peak Ski", 500, 14, startTimeLocal=(home.timestamp() - 7 * 3600) * 1000)]
+        for tz in ("America/Denver", "UTC"):
+            c, notes, _ = self.cards(export(acts, fits), "--tz", tz)
+            self.assertIn("9:04 am, Alp", c["Earliest start"]["text"])
+            self.assertIn("local to each place", notes)
+            self.assertNotIn(tz, notes)
+        c, _, _ = self.cards(export([], [fit(alps, [(0, 500, 14, 2000, 2500)], hours=1)]), "--tz", "America/Denver")
+        self.assertIn("9:04 am", c["Earliest start"]["text"])  # from the FIT file alone
+
+    def test_local_midnight_decides_the_day(self):
+        t = at(2026, 1, 31, 23, 30)  # Feb 1, 8:30 am in Japan
+        a = activity(1, t, "resort_skiing", "Yuki Ski", 500, 14, startTimeLocal=(t.timestamp() + 9 * 3600) * 1000)
+        c, _, _ = self.cards(export([a], [fit(t, [(0, 500, 14, 2000, 2500)])]), "--tz", "America/Denver", "--from", "2026-02-01", "--to", "2026-02-01")
+        self.assertEqual(c["Days on snow"]["value"], "1 day")
+
+    def test_earliest_start_is_when_you_set_out(self):
+        early = fit(D2, [(0, 0, 1, 3000, 3300), (150, 300, 8, 3000, 3300)], sub=37)  # 2.5 hours of climbing first
+        c, _, _ = self.cards(export(ACTS[:2], [early]), "--tz", "America/Denver", "--from", "2026-01-17", "--to", "2026-01-17")
+        self.assertIn("10:00 am, Backcountry", c["Earliest start"]["text"])
+
+    def test_time_on_lifts(self):
+        lap = [(0, 500, 14, 2000, 2500)]
+        rides = [(28, 1200, 400), (28, 85, 6), (29, 600, 0), (28, 600, 300)]  # the 6 m one is standing around
+        fits = [fit(D1, lap, splits=rides), fit(D2, lap, sub=37, splits=rides)]
+        c, notes, _ = self.cards(export(ACTS[:2], fits))
+        self.assertEqual((c["Time on lifts"]["value"], c["Time on lifts"]["sub"]), ("30 min", "2 rides · 25% of your resort time"))
+        self.assertIn("Backcountry days have none", notes)
+        c, _, _ = self.cards(export(ACTS[:3], fits))  # Mt Elm has no recording
+        self.assertIn("on 1 of 2 resort days", c["Time on lifts"]["sub"])
+
+    def test_no_lift_card_without_lift_data(self):
+        c, notes, _ = self.cards(export(ACTS[:2], FITS))
+        self.assertNotIn("Time on lifts", c)
+        self.assertNotIn("lifts is", notes)
+
     def test_not_picked_unless_asked(self):
         self.assertNotIn("ski", [r["app"] for r in run_json(export())["recaps"]])
 
@@ -132,6 +178,15 @@ class LapsCsv(unittest.TestCase):
         self.assertIn("4:30 pm", c["Earliest start"]["text"])
         self.assertIn("1 lap with under 50 m", " ".join(r["notes"]))
         self.assertIn("1 row had no readable", " ".join(r["notes"]))
+
+    def test_offsets_and_lift_seconds(self):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write("start,place,descent_m,top_speed_mps,lift_s\n2026-02-11T09:04:16+01:00,Alp,0,2,600\n"
+                    "2026-02-11T09:40:00+01:00,Alp,500,14,3000\n2026-02-12T08:00:00-07:00,Backcountry,300,8,900\n"
+                    "2026-02-13T10:00:00-07:00,Pine Peak,300,8,\n")
+        c = cards_by_label(one(run_json(self.path, "--tz", "America/Denver", "--units", "mi"), "ski"))
+        self.assertIn("8:00 am, Backcountry", c["Earliest start"]["text"])
+        self.assertEqual((c["Time on lifts"]["value"], c["Time on lifts"]["sub"]), ("1 hr 0 min", "2 rides · on 1 of 2 resort days"))
 
     def test_metric(self):
         c = cards_by_label(one(run_json(self.path, "--app", "ski"), "ski"))

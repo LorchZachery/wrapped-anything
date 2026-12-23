@@ -363,8 +363,11 @@ def clip(ev, start=None, end=None):
 
 def localize(ev, tz, keep_offsets=False):
     """Move events to tz. With keep_offsets, an event stamped with a fixed non-UTC offset in the
-    export (like YouTube's 'MST' stamps) keeps its own clock time."""
+    export (like YouTube's 'MST' stamps) keeps its own clock time. An event whose extra has own_clock
+    (a ski day, on the mountain's time) always keeps it, whatever tz is."""
     for e in ev:
+        if e["extra"].get("own_clock"):
+            continue
         if e.get("date_only"):
             a = e["at"]
             e["at"] = dt.datetime(a.year, a.month, a.day, 12, 0, tzinfo=tz)
@@ -382,7 +385,7 @@ def own_offsets(ev, tz=None):
     as local (stamped with tz) are not the export's own."""
     seen = set()
     for e in ev:
-        if e.get("date_only") or e["at"].tzinfo is tz:
+        if e.get("date_only") or e["at"].tzinfo is tz or e["extra"].get("own_clock"):
             continue
         off = e["at"].utcoffset() if e["at"].tzinfo else None
         if off not in (None, dt.timedelta(0)):

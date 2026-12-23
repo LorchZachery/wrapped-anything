@@ -21,7 +21,7 @@ def run(script, *args, check=True):
 
 
 def run_json(*args):
-    p = run("wrapped.py", *args, "--json", "--no-html", "--tz", "UTC")
+    p = run("wrapped.py", "--tz", "UTC", *args, "--json", "--no-html")  # a test can pass its own --tz
     return json.loads(p.stdout)
 
 

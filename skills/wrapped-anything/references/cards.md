@@ -26,7 +26,7 @@ All numbers are counts and sums over the records in the chosen period, in the ch
 - **Netflix**: binge = most episodes of one show on one day (3+). Loyal viewer = one show has 30%+ of series time (with 3+ shows).
 - **Spotify**: a play counts at 30 seconds; minutes count every second. Superfan = one artist has 15%+ of music time.
 - **Strava**: marathons = distance / 42.195 km; Everests = climbing / 8,849 m.
-- **Ski**: run = one watch lap with 50 m or more of descent. Vertical = descent of those laps, or the day's elevation loss when only daily totals exist (then runs aren't counted). Everests = vertical / 8,849 m.
+- **Ski**: run = one watch lap with 50 m or more of descent. Vertical = descent of those laps, or the day's elevation loss when only daily totals exist (then runs aren't counted). Everests = vertical / 8,849 m. Time on lifts = the watch's own lift splits that climb 20 m or more, resort days only; the share is of the whole recording, breaks included, on days with lift splits. Older recordings without splits are left out, and the card says on how many resort days it is based. Earliest start = when the recording began, in the local time of the mountain.
 - **Tinder**: right-swipe rate = right / (right + left). Match rate = matches / right swipes. Picky under 20%, Optimist over 70% (with 50+ swipes). Odds = right swipes per match.
 - **Hinge**: "liked you first" = a match with no like from you. First-message wait = median time from match to your first message (3+ matches with messages).
 - **TikTok**: session = videos less than 10 minutes apart. Session time = first to last video, so it undercounts.

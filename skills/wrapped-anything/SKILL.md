@@ -5,7 +5,7 @@ license: MIT
 compatibility: Python 3.9+ standard library. Works offline. PNG files without a browser need Chrome, Chromium or Edge installed (optional; the HTML page saves PNGs itself).
 metadata:
   author: Lorch Labs LLC
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Wrapped Anything

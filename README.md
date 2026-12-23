@@ -33,7 +33,7 @@ From a Google Takeout of your YouTube history: videos watched, top channels, Sho
 From Strava's account archive: activities, moving time, distance, climbing in Everests, your sports, longest effort, kudos and streaks. No subscription needed.
 
 ### Is there a Garmin ski Wrapped or ski season recap?
-Yes. Give it your Garmin data export and ask for a ski Wrapped: days on snow, vertical in Everests, top speed, your mountains, biggest day and longest run, for a year or one winter. Skiing and snowboarding both work.
+Yes. Give it your Garmin data export and ask for a ski Wrapped: days on snow, vertical in Everests, top speed, your mountains, biggest day, longest run and time spent on lifts, for a year or one winter. Skiing and snowboarding both work.
 
 ### Tinder Wrapped and Hinge Wrapped
 Tinder: app opens, swipes, right-swipe rate, matches, match rate, messages and your best day. Hinge: likes sent and how many had a comment, matches and who liked first, how fast you message after a match, matches you never messaged, and "We Met" dates.
